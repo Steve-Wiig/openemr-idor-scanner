@@ -1,0 +1,21 @@
+{
+  "class_b_binding/01_safe_session_where_key.php": "SAFE",
+  "class_b_binding/02_vuln_session_set_request_where.php": "VULN",
+  "class_b_binding/03_vuln_request_where_key_with_session_elsewhere.php": "VULN",
+  "class_b_binding/04_safe_multi_session_where.php": "SAFE",
+  "class_a_guard_scoping/01_guard_after_write.php": "VULN",
+  "class_a_guard_scoping/02_guard_wrong_id.php": "VULN",
+  "class_a_guard_scoping/03_safe_guard_dominates.php": "SAFE",
+  "class_c_flow/01_safe_session_dominates.php": "SAFE",
+  "class_c_flow/02_vuln_late_reassign.php": "VULN",
+  "class_c_flow/03_vuln_conditional_taint.php": "VULN",
+  "class_c_flow/04_vuln_ternary_merge.php": "VULN",
+  "class_d_controller/01_safe_single_class_guarded.php": "SAFE",
+  "class_d_controller/02_vuln_wrong_class_resolution.php": "VULN",
+  "class_d_controller/03_vuln_ambiguous_class.php": "VULN",
+  "class_d_controller/04_safe_guarded_resolved.php": "SAFE",
+  "class_e_parsing/01_safe_line_commented_write.php": "SAFE",
+  "class_e_parsing/02_safe_block_commented_write.php": "SAFE",
+  "class_e_parsing/03_vuln_heredoc_write.php": "VULN",
+  "class_e_parsing/04_safe_string_mention.php": "SAFE"
+}

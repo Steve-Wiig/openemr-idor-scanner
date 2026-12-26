@@ -1,0 +1,105 @@
+"""Differential IDOR detector v2: provenance gate + corpus suppression."""
+import argparse, json, re, sys, time
+from pathlib import Path
+import idor_gates as G
+import idor_controllers as C
+PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
+REACH_RX = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
+PARAM_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[\s*[\x27\x22](?:id|form_id|formid|pid|patient_id|encounter|group_id|invoice_id|noteid|trans_id)[\x27\x22]")
+PATH_RX = re.compile(r"(?:interface|library|portal|src|htdocs|app|modules)/[^\s)`\x27\x22]+\.php")
+SKIP = {"vendor", "node_modules", "tests", ".git"}
+def advisory_paths(advs):
+    out = set()
+    for a in advs:
+        for p in PATH_RX.findall(a.get("description") or ""):
+            out.add(p.rstrip(".,;:"))
+    return out
+def verdict(content):
+    if not REACH_RX.search(content): return {"reach": False}
+    if not PARAM_RX.search(G.strip_comments(content)): return {"reach": True, "param": False}
+    a = G.analyze(content, PREFIXES)
+    owned = bool(a["unguarded_writes"])
+    return {"reach": True, "param": True, "owned": owned, "detail": a}
+def is_known(rel, known):
+    return rel in known or any(rel.endswith("/" + k) for k in known)
+def scan(target, known):
+    files = sorted([p for p in target.rglob("*.php") if not (set(p.parts) & SKIP)], key=str)
+    idx = C.build_index(target)
+    print("scanning", len(files), "files", flush=True)
+    leads, raw, t0 = {}, {}, time.time()
+    for _i, f in enumerate(files):
+        if _i % 500 == 0: print("  %d/%d files" % (_i, len(files)), flush=True)
+        rel = str(f.relative_to(target)).replace("\\", "/")
+        try: c = f.read_text(encoding="utf-8", errors="replace")
+        except Exception: continue
+        raw[rel] = c
+        v = verdict(c)
+        if v.get("owned") and not G.resolve_include_guard(c, f, target):
+            leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": v["detail"]["unguarded_writes"][:6]}
+        else:
+            ch = C.analyze_handler(c, f, target, idx)
+            if ch:
+                leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3]}
+    print("phase1 leads", len(leads), "%.1fs" % (time.time() - t0), flush=True)
+    out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
+    return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]]}
+SIG_PATH = Path(__file__).resolve().parents[1] / "config" / "advisory_signatures.json"
+SIG = json.loads(SIG_PATH.read_text(encoding="utf-8")) if SIG_PATH.exists() else {"tables": [], "params": []}
+PREFIXES = PREFIXES + [t for t in SIG["tables"] if t not in PREFIXES]
+_BASE_P = ["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"]
+_ALL_P = sorted(set(_BASE_P + SIG["params"]), key=len, reverse=True)
+PARAM_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[\s*[\x27\x22](?:" + "|".join(_ALL_P) + r")[\x27\x22]", re.I)
+print("derived targets:", len(PREFIXES), "params:", len(_ALL_P))
+
+def dir_path(p):
+    path = Path(p)
+    if not path.exists():
+        raise argparse.ArgumentTypeError("target not found: " + p)
+    if not path.is_dir():
+        raise argparse.ArgumentTypeError("target is not a directory: " + p)
+    return path
+
+def json_file(p):
+    path = Path(p)
+    if not path.exists():
+        raise argparse.ArgumentTypeError("file not found: " + p)
+    try:
+        json.loads(path.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise argparse.ArgumentTypeError("not valid JSON (" + p + "): " + str(e))
+    return path
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", required=True, type=dir_path)
+    ap.add_argument("--advisories", required=True, type=json_file)
+    ap.add_argument("--known-vulns", type=json_file)
+    ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--signatures", type=json_file, default=None)
+    a = ap.parse_args()
+    if a.signatures:
+        import signatures
+        global PREFIXES, PARAM_RX
+        _sig = json.loads(a.signatures.read_text(encoding="utf-8"))
+        PREFIXES, PARAM_RX = signatures.build(_sig)
+    if not a.target.exists():
+        print("ERROR target not found", a.target, file=sys.stderr); sys.exit(2)
+    raw = json.loads(a.advisories.read_text(encoding="utf-8-sig"))
+    advs = []
+    if isinstance(raw, dict): advs = raw.get("advisories", [])
+    elif isinstance(raw, list):
+        for it in raw:
+            if isinstance(it, list): advs.extend(it)
+            elif isinstance(it, dict): advs.append(it)
+    known = advisory_paths(advs)
+    if a.known_vulns and a.known_vulns.exists():
+        known |= set(json.loads(a.known_vulns.read_text(encoding="utf-8-sig")))
+    print("advisories", len(advs), "corpus paths", len(known), flush=True)
+    res = scan(a.target, known)
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    res["schema_version"] = "1.0"
+    a.output.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    print("leads", len(res["leads"]), "novel", len(res["novel"]), "known", len(res["known"]))
+    for l in res["novel"][:25]: print("  NOVEL", l["file"], l["method"])
+if __name__ == "__main__":
+    main()

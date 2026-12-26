@@ -1,0 +1,242 @@
+"""Ownership gate v2: per-occurrence bind resolution + provenance."""
+import re
+Q = r"[\x27\x22]"
+SESSION_RX = re.compile(r"(?:\$_SESSION\[\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\]|->get\(\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\)|PatientSessionUtil::getPid\s*\(\s*\))")
+REQUEST_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[")
+GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
+ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
+WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
+CALL_RX = re.compile(r"(?:sqlStatement|sqlQuery|sqlInsert|QueryUtils::\w+)\s*\(")
+DBFN_RX = re.compile(r"(?:sqlQuery|sqlStatement|fetchSingleValue|querySingleRow|fetchRecords)\s*\(")
+def _blank(m):
+    return re.sub(r"[^\n]", " ", m.group(0))
+def strip_comments(text):
+    text = re.sub(r"/\*.*?\*/", _blank, text, flags=re.S)
+    text = re.sub(r"//[^\n]*", _blank, text)
+    text = re.sub(r"(?m)^[ \t]*#[^\n]*", _blank, text)
+    return text
+def _balanced(text, start, op, cl):
+    depth = 0
+    for i in range(start, min(len(text), start + 6000)):
+        if text[i] == op: depth += 1
+        elif text[i] == cl:
+            depth -= 1
+            if depth == 0: return text[start:i + 1], i
+    return None, -1
+def _split_args(s):
+    out, depth, cur, q = [], 0, "", None
+    for ch in s:
+        if q:
+            cur += ch
+            if ch == q: q = None
+            continue
+        if ch in "\x27\x22":
+            q = ch; cur += ch; continue
+        if ch in "([{": depth += 1
+        elif ch in ")]}": depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else: cur += ch
+    if cur.strip(): out.append(cur.strip())
+    return out
+def call_sites(text):
+    sites = []
+    for m in CALL_RX.finditer(text):
+        op = text.find("(", m.end() - 1)
+        if op < 0: continue
+        body, end = _balanced(text, op, "(", ")")
+        if body is None: continue
+        sites.append({"start": op, "end": end, "args": _split_args(body[1:-1])})
+    return sites
+def resolve_provenance(text):
+    assigns = {}
+    for m in ASSIGN_RX.finditer(text):
+        assigns.setdefault(m.group(1), []).append(m.group(2))
+    sess, taint, row = set(), set(), set()
+    for v, ex in assigns.items():
+        for e in ex:
+            if SESSION_RX.search(e): sess.add(v)
+            if REQUEST_RX.search(e): taint.add(v)
+    for v, ex in assigns.items():
+        for e in ex:
+            if DBFN_RX.search(e) and (REQUEST_RX.search(e) or any(("$" + t) in e for t in taint)): row.add(v)
+    for _ in range(3):
+        for v, ex in assigns.items():
+            if v in sess: continue
+            for e in ex:
+                if any(r in taint or r in row for r in re.findall(r"\$(\w+)", e)): taint.add(v)
+    own = set()
+    for v, ex in assigns.items():
+        for e in ex:
+            if OWN_RX.search(e): own.add(v)
+    assign_sess = set()
+    for v, ex in assigns.items():
+        for e in ex:
+            if SESSION_ASSIGN_RX.search(e) and not REQUEST_RX.search(e): assign_sess.add(v)
+    own |= (set(OBJ_CREATE_RX.findall(text)) - set(OBJ_LOAD_RX.findall(text)) - set(NEW_REQ_RX.findall(text)))
+    return sess, taint, row, own, sorted(assign_sess)
+def bind_vars(text, expr, pos):
+    if expr is None: return set(), False
+    ex = expr.strip()
+    if re.fullmatch(r"\$\w+", ex):
+        v = ex[1:]
+        resets = [m for m in re.finditer(r"\$" + v + r"\s*=\s*(\[[^\]]{0,900}\]|array\([^)]{0,900}\))", text) if m.start() < pos]
+        start = resets[-1].start() if resets else 0
+        acc = [resets[-1].group(1)] if resets else []
+        for m in re.finditer(r"\$" + v + r"\[\]\s*=\s*([^;]{0,200})", text):
+            if start <= m.start() < pos: acc.append(m.group(1))
+        for m in re.finditer(r"array_push\s*\(\s*\$" + v + r"\s*,([^;]{0,900})", text):
+            if start <= m.start() < pos: acc.append(m.group(1))
+        blob = " ".join(acc)
+    else:
+        blob = ex
+    return set(re.findall(r"\$(\w+)", blob)), bool(SESSION_RX.search(blob))
+def analyze(content, prefixes):
+    text = strip_comments(content)
+    sess, taint, row, own, assign_sess = resolve_provenance(text)
+    sites = call_sites(text)
+    spans = _func_spans(text)
+    toplevel = _blank_spans(text, spans)
+    guarded, unguarded = [], []
+    for m in WRITE_RX.finditer(text):
+        t = m.group(1)
+        if not any((t.startswith(x) if x.endswith("_") else t == x) for x in prefixes) or t.endswith("_prefs"): continue
+        p = m.start()
+        binds, src, bpos = None, "none", p
+        for s in sites:
+            if s["start"] < p < s["end"]:
+                binds = s["args"][1] if len(s["args"]) > 1 else ""
+                src, bpos = "inline-call", s["start"]; break
+        if binds is None:
+            sqlvars = re.findall(r"\$(\w+)\s*=\s*[^;]{0,200}$", text[max(0, p - 300):p])
+            if sqlvars:
+                for s in sites:
+                    if s["start"] > p and s["args"] and s["args"][0].strip() == "$" + sqlvars[-1]:
+                        binds = s["args"][1] if len(s["args"]) > 1 else ""
+                        src, bpos = "var:" + sqlvars[-1], s["start"]; break
+        vs, inline = bind_vars(text, binds, bpos)
+        tail = text[p:]
+        _semi = tail.find(";")
+        tail = tail[:_semi] if _semi > 0 else tail[:1200]
+        wm = re.search(r"\bWHERE\b", tail, re.I)
+        where = ""
+        if wm:
+            where = re.split(r"[;\x27\x22]", tail[wm.end():wm.end() + 400])[0]
+        scoped = bool(re.search(r"\b(?:pid|group_id|therapy_group_id|patient_id)\s*=\s*\?", where, re.I))
+        verb = m.group(0).split()[0].upper()
+        sess_bound = inline or bool(vs & ((sess | own | set(assign_sess)) - taint))
+        scope = _scope(text, p, spans, toplevel)
+        guard_match = GUARD_RX.search(scope)
+        guard_here = False
+        if guard_match:
+            # Find the write position within the scope
+            write_pos = len(scope)
+            for wp in [r"\bUPDATE\b", r"\bDELETE\b", r"\bINSERT\b", r"\bREPLACE\b"]:
+                wm = re.search(wp, scope, re.I)
+                if wm and wm.start() < write_pos:
+                    write_pos = wm.start()
+            # Guard only counts if it appears before the write
+            if guard_match.start() < write_pos:
+                guard_arg = re.search(r"(\$[a-zA-Z_][a-zA-Z0-9_]*)", scope[guard_match.end():guard_match.end() + 60])
+                if guard_arg:
+                    gvar = guard_arg.group(1)
+                    write_key_vars = set()
+                    if binds:
+                        write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", binds))
+                    if where:
+                        write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", where))
+                    write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", tail))
+                    guard_here = gvar in write_key_vars
+                else:
+                    guard_here = True
+            else:
+                guard_here = False
+        _nb = tail[:wm.start()].count("?") if wm else 0
+        _wv = _where_bind_vars(binds, _nb)
+        _trusted = (sess | own | set(assign_sess)) - taint
+        _own_keyed = bool(_wv) and _wv <= _trusted
+        ok = (sess_bound if verb in ("INSERT", "REPLACE") else ((scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed)) or guard_here
+        ln = text.count(chr(10), 0, p) + 1
+        (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80]))
+    return {"explicit_guard": bool(GUARD_RX.search(text)), "session_vars": sorted(sess),
+            "tainted_vars": sorted(taint), "row_vars": sorted(row), "own_vars": sorted(own), "assigned_session_vars": assign_sess,
+            "guarded_writes": guarded, "unguarded_writes": unguarded}
+def owns(content, prefixes):
+    r = analyze(content, prefixes)
+    return r["explicit_guard"] or (not r["unguarded_writes"] and bool(r["guarded_writes"]))
+def _func_spans(text):
+    spans = []
+    for m in re.finditer(r"\bfunction\s+\w+\s*\(", text):
+        i = text.find("{", m.end())
+        if i < 0: continue
+        d = 0
+        for j in range(i, min(len(text), i + 20000)):
+            if text[j] == "{": d += 1
+            elif text[j] == "}":
+                d -= 1
+                if d == 0:
+                    spans.append((i, j)); break
+    return spans
+def _blank_spans(text, spans):
+    out = list(text)
+    for a, b in spans:
+        for k in range(a, b + 1):
+            if out[k] != "\n": out[k] = " "
+    return "".join(out)
+def _scope(text, p, spans, toplevel):
+    inner = None
+    for a, b in spans:
+        if a <= p <= b:
+            if inner is None or (b - a) < (inner[1] - inner[0]): inner = (a, b)
+    if inner: return text[inner[0]:inner[1] + 1]
+    return toplevel
+OWN_RX = re.compile(r"(?:sqlInsert\s*\(|sqlInsertReturnId|generateId\s*\(|LAST_INSERT_ID)")
+SESSION_ASSIGN_RX = re.compile(r"\$_SESSION\[\s*[\x27\x22](?:pid|therapy_group|patient_id)[\x27\x22]\s*\]|->get\(\s*[\x27\x22](?:pid|therapy_group|patient_id)[\x27\x22]\s*\)|PatientSessionUtil::getPid\s*\(\s*\)")
+def resolve_include_guard(content, handler_path, target):
+    from pathlib import Path
+    try:
+        here = Path(handler_path).parent
+    except Exception:
+        return False
+    for m in re.finditer(r"(?:require_once|require|include_once|include)\s*\(?\s*([^;)]+)\)?\s*;", content):
+        expr = m.group(1)
+        qm = re.search(r"[\x27\x22]([^\x27\x22]+)[\x27\x22]", expr)
+        if not qm: continue
+        frag = qm.group(1).lstrip("/")
+        for c in [here/frag, target/frag]:
+            if c.exists():
+                try:
+                    if GUARD_RX.search(c.read_text(encoding="utf-8", errors="replace")): return True
+                except Exception: pass
+                break
+    return False
+OBJ_CREATE_RX = re.compile(r"\$(\w+)\s*->\s*(?:createDocument|create|insert|add|save|persist|store)\s*\(")
+OBJ_LOAD_RX = re.compile(r"\$(\w+)\s*->\s*(?:load|find|fetch|getById|loadById|findBy|retrieve)\s*\(")
+NEW_REQ_RX = re.compile(r"\$(\w+)\s*=\s*new\s+\w+\s*\([^)]*\$_(?:GET|POST|REQUEST)")
+def _scoped_key_trusted(binds_expr, n_before, where, trusted):
+    if not binds_expr or not where: return False
+    m = re.search(r"\b(?:pid|group_id|therapy_group_id|patient_id)\s*=\s*\?", where, re.I)
+    if not m: return False
+    idx = n_before + where[:m.start()].count("?")
+    s = binds_expr.strip()
+    if s.startswith("["): s = s[1:]
+    if s.endswith("]"): s = s[:-1]
+    parts = [x.strip() for x in s.split(",")]
+    if idx >= len(parts): return False
+    x = parts[idx]
+    if REQUEST_RX.search(x): return False
+    if SESSION_RX.search(x): return True
+    names = set(re.findall(r"\$(\w+)", x))
+    return bool(names) and names <= trusted
+
+def _where_bind_vars(binds_expr, n_before):
+    if not binds_expr: return set()
+    s = binds_expr.strip()
+    if s.startswith("["): s = s[1:]
+    if s.endswith("]"): s = s[:-1]
+    parts = [x.strip() for x in s.split(",")]
+    if len(parts) <= n_before: return set()
+    wv = set()
+    for x in parts[n_before:]:
+        wv |= set(re.findall(r"\$(\w+)", x))
+    return wv

@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+revisions/
+output/*.json
+.env
+*.local
+VALIDATION.local.md
+advisories_all_states.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+patch_*.py
+leads_verify.json
+.aider*
+
+output/
+check_*.py
+compare_*.py
+
+# local-only: vuln registry, generated data, backups
+config/known_vulns.json
+data/
+*.bak
+*.preprov2
+*.prelinefix
+*.pyc
+# local-only seed leads (may reference non-public findings)
+config/seed_leads.local.json
+
+# local-only provenance record (lists non-public leads)
+docs/KNOWN_LEADS_PROVENANCE.md
