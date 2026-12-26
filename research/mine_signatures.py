@@ -12,10 +12,19 @@ if isinstance(raw, list):
     for it in raw:
         if isinstance(it, list): items.extend(it)
         elif isinstance(it, dict): items.append(it)
+# DISCLOSURE GUARD: never mine unpublished advisories. Triage/draft advisories have
+# published_at = null; including them leaks non-public finding identifiers into public
+# signature artifacts. Set --allow-unpublished only for explicitly local-only runs.
+_ap.add_argument("--allow-unpublished", action="store_true",
+                 help="DANGER: include dateless/unpublished advisories (local-only use)")
 TABLE_WRITE = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO|INTO)\s+`?([a-z][a-z0-9_]{2,})`?", re.I)
 TABLE_TICK = re.compile(r"`([a-z][a-z0-9_]{2,})`")
 PARAM = re.compile(r"\$_(?:GET|POST|REQUEST)\[\s*[\x27\x22]([a-zA-Z_][a-zA-Z0-9_]*)[\x27\x22]\s*\]")
 STOP = {"the","and","for","set","values","where","from","into","table","select","update","delete","insert","null","true","false","this","that","with","join","left","order","group","limit","form","forms"}
+if not A.allow_unpublished:
+    _before = len(items)
+    items = [x for x in items if (x.get("published_at") or "")[:10]]
+    print("DISCLOSURE GUARD: dropped %d unpublished advisories" % (_before - len(items)))
 tables = Counter(); params = Counter(); tsrc = {}; psrc = {}
 for a in items:
     blob = (a.get("description") or "") + " " + (a.get("summary") or "")
