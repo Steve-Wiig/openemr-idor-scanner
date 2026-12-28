@@ -56,7 +56,7 @@ def analyze_handler(content, handler, base, idx):
         eff = effective(cls, meth, idx)
         if not eff: continue
         b = eff["body"]
-        if REQ_ID.search(b) and PERSIST.search(b) and FACTORY.search(b) and not GUARD.search(b):
+        if REQ_ID.search(b) and PERSIST.search(b) and (FACTORY.search(b) or _orm_construct(b, idx)) and not GUARD.search(b):
             out.append({"class": cls, "method": meth, "defined_in": eff["cls"],
                         "file": str(eff["file"].relative_to(base)).replace("\\", "/"), "line": eff["line"]})
     return out
@@ -67,3 +67,29 @@ if _SIGP.exists():
     _sig = _json.loads(_SIGP.read_text(encoding="utf-8"))
     _rp = sorted(set(["id","form_id","formid","pid","patient_id"] + _sig["params"]), key=len, reverse=True)
     REQ_ID = re.compile(r"\$_(?:POST|GET|REQUEST)\[\s*" + Q + r"(?:" + "|".join(_rp) + r")" + Q, re.I)
+
+# Legacy OpenEMR form entities are named Form<Name> and extend ORDataObject, which
+# performs the unscoped write. Recognising construction structurally (via the parent
+# chain) generalises across naming, instead of widening a name-suffix regex.
+ORM_BASES = {"ORDataObject"}
+NEW_IN_BODY = re.compile(r"\bnew\s+(\w+)\s*\(")
+
+
+def _is_orm_entity(cls, idx, depth=0):
+    """True if cls is an ORM entity: a *Model name, or its ancestry reaches an ORM base."""
+    if depth > 6 or not cls:
+        return False
+    if cls.endswith("Model") or cls in ORM_BASES:
+        return True
+    ent = idx.get(cls)
+    if not ent:
+        return False
+    return _is_orm_entity(ent[1], idx, depth + 1)
+
+
+def _orm_construct(body, idx):
+    """True if the method body constructs an ORM entity (e.g. new FormSOAP($_POST['id']))."""
+    for m in NEW_IN_BODY.finditer(body):
+        if _is_orm_entity(m.group(1), idx):
+            return True
+    return False

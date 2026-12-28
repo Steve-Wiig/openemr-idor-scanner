@@ -21,5 +21,7 @@
   "class_b_binding/05_vuln_insert_mixed_binds.php": "VULN",
   "class_b_binding/06_vuln_comma_in_string_literal.php": "VULN",
   "class_a_guard_scoping/05_vuln_guard_covers_only_first_write.php": "VULN",
-  "class_a_guard_scoping/06_safe_guard_between_writes.php": "SAFE"
+  "class_a_guard_scoping/06_safe_guard_between_writes.php": "SAFE",
+  "class_d_controller/05_vuln_orm_form_construct.php": "VULN",
+  "class_d_controller/06_safe_orm_form_guarded.php": "SAFE"
 }
