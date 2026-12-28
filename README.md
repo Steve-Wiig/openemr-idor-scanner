@@ -90,7 +90,7 @@ Caveats, stated plainly:
 - v1.8 adds Class C flow-provenance fixtures and makes request-derived taint dominate trusted provenance (fail-closed). Adversarial suite now 7/7; the live v8_5_0 lead set and the 18-label temporal sample are unchanged.
 
 - v1.9 adds Class B positional-bind fixtures and makes the scoped ownership check position-aware (only the patient-scoping WHERE bind must be trusted). Adversarial suite now 11/11; the live v8_5_0 lead set and the 18-label temporal sample are unchanged.
-- Path B complete: adversarial regression suite now covers Classes A-E (27 fixtures), all passing and gated in CI. Classes D and E confirmed no detector gap; fixtures added as regression tests.
+- Path B complete: adversarial regression suite now covers Classes A-E (19 at Path B, 27 after later correctness passes), all passing and gated in CI. Classes D and E confirmed no detector gap; fixtures added as regression tests.
 
 Selection caveat: the independence rule (not named in pre-split advisories + cleared by a post-split fix) selects FOR true positives. Design-negative false positives (e.g. admin-only functions) tend to be advisory-named and thus excluded. Two admin/super FPs (procedure_order delete handlers) were adjudicated but fall in pre_paths and are excluded from the independent count. The 100% is therefore on a TP-favoring sample, not a random one.
 
@@ -98,7 +98,7 @@ Reproduce: `research/validate_temporal.py --split 2026-07-01` (requires OpenEMR 
 
 ### Regression suite
 
-27 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+27 labeled PHP fixtures (19 at Path B, expanded by later correctness passes) across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
