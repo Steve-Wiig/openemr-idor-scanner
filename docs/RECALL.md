@@ -43,8 +43,10 @@ stripped, which is correct behaviour rather than insensitivity.
 - **Form-directory granularity is generous** relative to write-level scoring.
 - **Held-out applies to signature derivation, not the whole process.** Regression fixtures
   were developed with awareness of the broader advisory corpus.
-- **Extraction coverage is partial for non-form entries.** Service-method references without
-  a `.php` path are excluded: none.
+- **Extraction only sees path-like tokens.** Advisory entries naming a service method rather
+  than a file (for example a `Class::method` reference in the read list) are not captured at
+  all, so the denominator covers file-addressable handlers only. This is a known undercount,
+  not a verified absence.
 - **Read-list forms are not a false-positive measure.** Those directories also contain write
   handlers, so flagging them is not evidence of a false positive.
 
