@@ -17,5 +17,9 @@
   "class_e_parsing/01_safe_line_commented_write.php": "SAFE",
   "class_e_parsing/02_safe_block_commented_write.php": "SAFE",
   "class_e_parsing/03_vuln_heredoc_write.php": "VULN",
-  "class_e_parsing/04_safe_string_mention.php": "SAFE"
+  "class_e_parsing/04_safe_string_mention.php": "SAFE",
+  "class_b_binding/05_vuln_insert_mixed_binds.php": "VULN",
+  "class_b_binding/06_vuln_comma_in_string_literal.php": "VULN",
+  "class_a_guard_scoping/05_vuln_guard_covers_only_first_write.php": "VULN",
+  "class_a_guard_scoping/06_safe_guard_between_writes.php": "SAFE"
 }

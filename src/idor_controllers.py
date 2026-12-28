@@ -21,7 +21,7 @@ def _text(p):
 def build_index(base):
     idx = {}
     for p in base.rglob("*.php"):
-        if set(p.parts) & SKIP: continue
+        if set(p.relative_to(base).parts[:-1]) & SKIP: continue
         for m in CLASSDEF.finditer(_text(p)):
             idx.setdefault(m.group(1), (p, m.group(2)))
     return idx

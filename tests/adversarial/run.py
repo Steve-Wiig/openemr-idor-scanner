@@ -34,7 +34,9 @@ def main():
 
             # Isolate each fixture in its own temp dir
             iso = td / "iso"
-            iso.mkdir(exist_ok=True)
+            if iso.exists():
+                shutil.rmtree(iso)
+            iso.mkdir()
             shutil.copy2(fixture, iso / fixture.name)
 
             out_file = iso / "out.json"

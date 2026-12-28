@@ -1,0 +1,87 @@
+"""Regression tests for scan-level correctness fixes.
+
+Covers two defects that the single-file adversarial fixtures cannot express,
+because both depend on the layout of the scan target rather than one file:
+
+  1. SKIP was matched against the ABSOLUTE path parts, so a target living under
+     any directory named vendor/tests/.git silently produced zero leads.
+  2. resolve_include_guard() treated a guard DEFINITION inside an included file
+     as proof of authorization, even when it was never invoked.
+
+Run: python tests/test_scan_regressions.py   (exit 0 = pass, 1 = fail)
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCAN = ROOT / "src" / "scan.py"
+
+VULN = (
+    "<?php\n"
+    "require_once(\"../../globals.php\");\n"
+    "$id = $_GET[\"pid\"];\n"
+    "sqlStatement(\"UPDATE form_vitals SET weight = ? WHERE id = ?\", [1, $id]);\n"
+)
+
+
+def lead_count(target):
+    out = Path(target) / "out.json"
+    adv = Path(target) / "adv.json"
+    adv.write_text("[]", encoding="utf-8")
+    subprocess.run(
+        [sys.executable, str(SCAN), "--target", str(target),
+         "--advisories", str(adv), "--output", str(out)],
+        capture_output=True, text=True,
+    )
+    if not out.exists():
+        return -1
+    return len(json.loads(out.read_text(encoding="utf-8")).get("leads", []))
+
+
+def case_vendor_root():
+    t = Path(tempfile.mkdtemp()) / "vendor"
+    t.mkdir()
+    (t / "v.php").write_text(VULN, encoding="utf-8")
+    return lead_count(t)
+
+
+def case_include_guard_definition():
+    t = Path(tempfile.mkdtemp())
+    (t / "endpoint.php").write_text(
+        "<?php\n"
+        "require_once(\"../../globals.php\");\n"
+        "require_once(\"guardlib.php\");\n"
+        "$id = $_GET[\"pid\"];\n"
+        "sqlStatement(\"UPDATE form_vitals SET weight = ? WHERE id = ?\", [1, $id]);\n",
+        encoding="utf-8")
+    (t / "guardlib.php").write_text(
+        "<?php\n"
+        "function guard_helper($id) {\n"
+        "    EncounterFormAccess::assertFormBelongsToSessionPatient($id);\n"
+        "}\n",
+        encoding="utf-8")
+    return lead_count(t)
+
+
+def main():
+    cases = [
+        ("skip-relative-to-target-root", case_vendor_root),
+        ("include-guard-definition-not-invocation", case_include_guard_definition),
+    ]
+    failed = 0
+    for name, fn in cases:
+        n = fn()
+        ok = n >= 1
+        print(("PASS  " if ok else "FAIL  ") + name + ": leads=" + str(n) + " (expected >= 1)")
+        if not ok:
+            failed += 1
+    total = len(cases)
+    print(str(total - failed) + " passed, " + str(failed) + " failed out of " + str(total))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

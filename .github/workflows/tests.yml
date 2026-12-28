@@ -16,3 +16,5 @@ jobs:
         run: python tests/test_smoke.py
       - name: Adversarial regression suite
         run: python tests/adversarial/run.py
+      - name: Scan-level regressions
+        run: python tests/test_scan_regressions.py

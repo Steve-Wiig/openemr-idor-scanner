@@ -125,16 +125,12 @@ def analyze(content, prefixes):
         scoped = bool(re.search(r"\b(?:pid|group_id|therapy_group_id|patient_id)\s*=\s*\?", where, re.I))
         verb = m.group(0).split()[0].upper()
         sess_bound = inline or bool(vs & ((sess | own | set(assign_sess)) - taint))
-        scope = _scope(text, p, spans, toplevel)
+        scope, scope_start = _scope(text, p, spans, toplevel)
         guard_match = GUARD_RX.search(scope)
         guard_here = False
         if guard_match:
-            # Find the write position within the scope
-            write_pos = len(scope)
-            for wp in [r"\bUPDATE\b", r"\bDELETE\b", r"\bINSERT\b", r"\bREPLACE\b"]:
-                wm = re.search(wp, scope, re.I)
-                if wm and wm.start() < write_pos:
-                    write_pos = wm.start()
+            # Position of the CURRENT write within its scope (not the first write)
+            write_pos = p - scope_start
             # Guard only counts if it appears before the write
             if guard_match.start() < write_pos:
                 guard_arg = re.search(r"(\$[a-zA-Z_][a-zA-Z0-9_]*)", scope[guard_match.end():guard_match.end() + 60])
@@ -155,7 +151,12 @@ def analyze(content, prefixes):
         _wv = _where_bind_vars(binds, _nb)
         _trusted = (sess | own | set(assign_sess)) - taint
         _own_keyed = bool(_wv) and _wv <= _trusted
-        ok = (sess_bound if verb in ("INSERT", "REPLACE") else ((scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed)) or guard_here
+        if verb in ("INSERT", "REPLACE"):
+            _io = _insert_owner_trusted(tail, binds, _trusted)
+            base_ok = sess_bound if _io is None else _io
+        else:
+            base_ok = (scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed
+        ok = base_ok or guard_here
         ln = text.count(chr(10), 0, p) + 1
         (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80]))
     return {"explicit_guard": bool(GUARD_RX.search(text)), "session_vars": sorted(sess),
@@ -188,8 +189,8 @@ def _scope(text, p, spans, toplevel):
     for a, b in spans:
         if a <= p <= b:
             if inner is None or (b - a) < (inner[1] - inner[0]): inner = (a, b)
-    if inner: return text[inner[0]:inner[1] + 1]
-    return toplevel
+    if inner: return text[inner[0]:inner[1] + 1], inner[0]
+    return toplevel, 0
 OWN_RX = re.compile(r"(?:sqlInsert\s*\(|sqlInsertReturnId|generateId\s*\(|LAST_INSERT_ID)")
 SESSION_ASSIGN_RX = re.compile(r"\$_SESSION\[\s*[\x27\x22](?:pid|therapy_group|patient_id)[\x27\x22]\s*\]|->get\(\s*[\x27\x22](?:pid|therapy_group|patient_id)[\x27\x22]\s*\)|PatientSessionUtil::getPid\s*\(\s*\)")
 def resolve_include_guard(content, handler_path, target):
@@ -206,7 +207,9 @@ def resolve_include_guard(content, handler_path, target):
         for c in [here/frag, target/frag]:
             if c.exists():
                 try:
-                    if GUARD_RX.search(c.read_text(encoding="utf-8", errors="replace")): return True
+                    _it = c.read_text(encoding="utf-8", errors="replace")
+                    _sp = _func_spans(_it)
+                    if GUARD_RX.search(_blank_spans(_it, _sp)): return True
                 except Exception: pass
                 break
     return False
@@ -221,7 +224,7 @@ def _scoped_key_trusted(binds_expr, n_before, where, trusted):
     s = binds_expr.strip()
     if s.startswith("["): s = s[1:]
     if s.endswith("]"): s = s[:-1]
-    parts = [x.strip() for x in s.split(",")]
+    parts = _split_args(s)
     if idx >= len(parts): return False
     x = parts[idx]
     if REQUEST_RX.search(x): return False
@@ -234,9 +237,46 @@ def _where_bind_vars(binds_expr, n_before):
     s = binds_expr.strip()
     if s.startswith("["): s = s[1:]
     if s.endswith("]"): s = s[:-1]
-    parts = [x.strip() for x in s.split(",")]
+    parts = _split_args(s)
     if len(parts) <= n_before: return set()
     wv = set()
     for x in parts[n_before:]:
         wv |= set(re.findall(r"\$(\w+)", x))
     return wv
+
+OWNER_COLS = ("pid", "patient_id", "group_id", "therapy_group_id")
+
+def _insert_owner_trusted(tail, binds_expr, trusted):
+    """Map INSERT/REPLACE column list to bind positions and judge the ownership
+    column specifically. Returns True/False when determinable, else None."""
+    m = re.search(r"(?:INSERT|REPLACE)\s+INTO\s+`?\w+`?\s*\(([^)]*)\)", tail, re.I)
+    if not m:
+        return None
+    cols = [c.strip().strip("`").strip().lower() for c in m.group(1).split(",")]
+    oi = None
+    for i, c in enumerate(cols):
+        if c in OWNER_COLS:
+            oi = i
+            break
+    if oi is None:
+        return None
+    vm = re.search(r"VALUES\s*\(([^)]*)\)", tail[m.end():], re.I)
+    if vm and vm.group(1).count("?") != len(cols):
+        return None
+    if not binds_expr:
+        return None
+    s = binds_expr.strip()
+    if s.startswith("["): s = s[1:]
+    if s.endswith("]"): s = s[:-1]
+    parts = _split_args(s)
+    if oi >= len(parts):
+        return None
+    x = parts[oi]
+    if REQUEST_RX.search(x):
+        return False
+    if SESSION_RX.search(x):
+        return True
+    names = set(re.findall(r"\$(\w+)", x))
+    if not names:
+        return None
+    return names <= trusted

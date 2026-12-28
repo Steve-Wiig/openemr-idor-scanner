@@ -23,7 +23,7 @@ def verdict(content):
 def is_known(rel, known):
     return rel in known or any(rel.endswith("/" + k) for k in known)
 def scan(target, known):
-    files = sorted([p for p in target.rglob("*.php") if not (set(p.parts) & SKIP)], key=str)
+    files = sorted([p for p in target.rglob("*.php") if not (set(p.relative_to(target).parts[:-1]) & SKIP)], key=str)
     idx = C.build_index(target)
     print("scanning", len(files), "files", flush=True)
     leads, raw, t0 = {}, {}, time.time()

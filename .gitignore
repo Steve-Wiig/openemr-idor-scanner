@@ -33,3 +33,7 @@ config/seed_leads.local.json
 
 # local-only provenance record (lists non-public leads)
 docs/KNOWN_LEADS_PROVENANCE.md
+
+# local-only timestamped backups
+*.bak_*
+tests/adversarial/bak_*/
