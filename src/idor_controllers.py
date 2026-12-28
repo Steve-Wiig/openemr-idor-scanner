@@ -1,5 +1,6 @@
 """Controller-action persist detector for ORM chains."""
 import re
+from idor_gates import param_rx as _mk_param_rx
 Q = r"[\x27\x22]"
 REACH = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
 CLASSDEF = re.compile(r"(?m)^\s*(?:abstract\s+|final\s+)?class\s+(\w+)(?:\s+extends\s+(\w+))?")
@@ -7,10 +8,10 @@ FUNC = re.compile(r"function\s+(\w+)\s*\(")
 ASSIGN_NEW = re.compile(r"\$(\w+)\s*=\s*new\s+(\w+)")
 DIRECT_NEW = re.compile(r"\(\s*new\s+(\w+)\s*\)\s*->\s*(\w+)")
 CALL = re.compile(r"\$(\w+)\s*->\s*(\w+)\s*\(")
-REQ_ID = re.compile(r"\$_(?:POST|GET|REQUEST)\[\s*" + Q + r"(?:id|form_id|formid|pid|patient_id)" + Q)
+REQ_ID = _mk_param_rx(["id","form_id","formid","pid","patient_id"])
 PERSIST = re.compile(r"->\s*(?:persist|save|store|upsert)\s*\(")
 FACTORY = re.compile(r"(?:createModel\s*\(|new\s+\w*Model\b|->\s*(?:load|find|fetch)\s*\()")
-GUARD = re.compile(r"(?:EncounterFormAccess::\s*(?:assertFormBelongsToSessionPatient|applySessionPidToForm)\s*\(|assertFormBelongsToSessionPatient\s*\(|check_pid\s*\(|validate_pid\s*\()")
+GUARD = re.compile(r"(?:EncounterFormAccess::\s*assertFormBelongsToSessionPatient\s*\(|assertFormBelongsToSessionPatient\s*\(|check_pid\s*\(|validate_pid\s*\()")
 SKIP = {"vendor", "node_modules", "tests", ".git"}
 _CACHE = {}
 def _text(p):
@@ -91,7 +92,7 @@ _SIGP = _Path(__file__).resolve().parents[1] / "config" / "advisory_signatures.j
 if _SIGP.exists():
     _sig = _json.loads(_SIGP.read_text(encoding="utf-8"))
     _rp = sorted(set(["id","form_id","formid","pid","patient_id"] + _sig["params"]), key=len, reverse=True)
-    REQ_ID = re.compile(r"\$_(?:POST|GET|REQUEST)\[\s*" + Q + r"(?:" + "|".join(_rp) + r")" + Q, re.I)
+    REQ_ID = _mk_param_rx(_rp)
 
 # Legacy OpenEMR form entities are named Form<Name> and extend ORDataObject, which
 # performs the unscoped write. Recognising construction structurally (via the parent

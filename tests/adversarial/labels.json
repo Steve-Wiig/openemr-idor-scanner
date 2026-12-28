@@ -33,5 +33,6 @@
   "class_c_flow/06_safe_filter_input_session_scoped.php": "SAFE",
   "class_a_guard_scoping/08_safe_guard_arg_alias.php": "SAFE",
   "class_a_guard_scoping/09_safe_long_bind_array.php": "SAFE",
-  "class_c_flow/07_safe_session_alias_key.php": "SAFE"
+  "class_c_flow/07_safe_session_alias_key.php": "SAFE",
+  "class_d_controller/09_vuln_pid_normalisation_not_ownership.php": "VULN"
 }
