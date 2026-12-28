@@ -80,9 +80,9 @@ def bind_vars(text, expr, pos):
     ex = expr.strip()
     if re.fullmatch(r"\$\w+", ex):
         v = ex[1:]
-        resets = [m for m in re.finditer(r"\$" + v + r"\s*=\s*(\[[^\]]{0,900}\]|array\([^)]{0,900}\))", text) if m.start() < pos]
-        start = resets[-1].start() if resets else 0
-        acc = [resets[-1].group(1)] if resets else []
+        _lits = _bind_array_literals(text, v, pos)
+        start = _lits[-1][0] if _lits else 0
+        acc = [_lits[-1][1]] if _lits else []
         for m in re.finditer(r"\$" + v + r"\[\]\s*=\s*([^;]{0,200})", text):
             if start <= m.start() < pos: acc.append(m.group(1))
         for m in re.finditer(r"array_push\s*\(\s*\$" + v + r"\s*,([^;]{0,900})", text):
@@ -152,7 +152,7 @@ def analyze(content, prefixes):
         _trusted = (sess | own | set(assign_sess)) - taint
         _own_keyed = bool(_wv) and _wv <= _trusted
         if verb in ("INSERT", "REPLACE"):
-            _io = _insert_owner_trusted(tail, binds, _trusted)
+            _io = _insert_owner_trusted(tail, binds, _trusted, text, bpos)
             base_ok = sess_bound if _io is None else _io
         else:
             base_ok = (scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed
@@ -246,7 +246,7 @@ def _where_bind_vars(binds_expr, n_before):
 
 OWNER_COLS = ("pid", "patient_id", "group_id", "therapy_group_id")
 
-def _insert_owner_trusted(tail, binds_expr, trusted):
+def _insert_owner_trusted(tail, binds_expr, trusted, text="", pos=0):
     """Map INSERT/REPLACE column list to bind positions and judge the ownership
     column specifically. Returns True/False when determinable, else None."""
     m = re.search(r"(?:INSERT|REPLACE)\s+INTO\s+`?\w+`?\s*\(([^)]*)\)", tail, re.I)
@@ -264,13 +264,10 @@ def _insert_owner_trusted(tail, binds_expr, trusted):
     if vm and vm.group(1).count("?") != len(cols):
         return None
     if not binds_expr:
-        return None
-    s = binds_expr.strip()
-    if s.startswith("["): s = s[1:]
-    if s.endswith("]"): s = s[:-1]
-    parts = _split_args(s)
-    if oi >= len(parts):
-        return None
+        return False
+    parts = _bind_array_parts(text, binds_expr, pos)
+    if parts is None or oi >= len(parts):
+        return False
     x = parts[oi]
     if REQUEST_RX.search(x):
         return False
@@ -280,3 +277,47 @@ def _insert_owner_trusted(tail, binds_expr, trusted):
     if not names:
         return None
     return names <= trusted
+
+
+def _bind_array_literals(text, var, pos):
+    """Bracket-aware array literals assigned to $var before pos -> [(start, literal)].
+
+    The previous pattern used [^\\]] and therefore stopped at the FIRST ']', which
+    occurs inside the first superglobal subscript. That silently truncated the bind
+    array to one element, so whichever superglobal came first decided the verdict.
+    """
+    out = []
+    for m in re.finditer(r"\$" + var + r"\s*=\s*", text):
+        if m.start() >= pos:
+            continue
+        j = m.end()
+        while j < len(text) and text[j] in " \t\r\n":
+            j += 1
+        if j >= len(text):
+            continue
+        if text[j] == "[":
+            lit, _ = _balanced(text, j, "[", "]")
+            if lit:
+                out.append((m.start(), lit))
+        elif text[j:j + 6].lower() == "array(":
+            lit, _ = _balanced(text, j + 5, "(", ")")
+            if lit:
+                out.append((m.start(), lit))
+    return out
+
+
+def _bind_array_parts(text, expr, pos):
+    """Ordered bind elements for an inline or variable bind array, or None if unresolvable."""
+    if not expr:
+        return None
+    s = expr.strip()
+    if re.fullmatch(r"\$\w+", s):
+        lits = _bind_array_literals(text or "", s[1:], pos)
+        if not lits:
+            return None
+        s = lits[-1][1]
+    if s.startswith("[") and s.endswith("]"):
+        s = s[1:-1]
+    elif s.lower().startswith("array(") and s.endswith(")"):
+        s = s[6:-1]
+    return _split_args(s)
