@@ -25,5 +25,8 @@
   "class_d_controller/05_vuln_orm_form_construct.php": "VULN",
   "class_d_controller/06_safe_orm_form_guarded.php": "SAFE",
   "class_b_binding/07_vuln_indirect_binds_pid_second_request.php": "VULN",
-  "class_b_binding/08_safe_indirect_binds_pid_second_session.php": "SAFE"
+  "class_b_binding/08_safe_indirect_binds_pid_second_session.php": "SAFE",
+  "class_a_guard_scoping/07_vuln_guard_on_unrelated_id.php": "VULN",
+  "class_d_controller/07_vuln_positivity_is_not_ownership.php": "VULN",
+  "class_d_controller/08_vuln_same_method_name_wrong_class.php": "VULN"
 }

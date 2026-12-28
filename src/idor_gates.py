@@ -137,11 +137,12 @@ def analyze(content, prefixes):
                 if guard_arg:
                     gvar = guard_arg.group(1)
                     write_key_vars = set()
-                    if binds:
-                        write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", binds))
                     if where:
                         write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", where))
-                    write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", tail))
+                    _nbg = tail[:wm.start()].count("?") if wm else 0
+                    write_key_vars |= {"$" + v for v in _where_bind_vars(binds, _nbg)}
+                    if verb in ("INSERT", "REPLACE") and binds:
+                        write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", binds))
                     guard_here = gvar in write_key_vars
                 else:
                     guard_here = True

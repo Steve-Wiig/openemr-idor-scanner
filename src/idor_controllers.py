@@ -10,7 +10,7 @@ CALL = re.compile(r"\$(\w+)\s*->\s*(\w+)\s*\(")
 REQ_ID = re.compile(r"\$_(?:POST|GET|REQUEST)\[\s*" + Q + r"(?:id|form_id|formid|pid|patient_id)" + Q)
 PERSIST = re.compile(r"->\s*(?:persist|save|store|upsert)\s*\(")
 FACTORY = re.compile(r"(?:createModel\s*\(|new\s+\w*Model\b|->\s*(?:load|find|fetch)\s*\()")
-GUARD = re.compile(r"(?:EncounterFormAccess::|assertFormBelongsToSessionPatient|check_pid\s*\(|validate_pid\s*\()")
+GUARD = re.compile(r"(?:EncounterFormAccess::\s*(?:assertFormBelongsToSessionPatient|applySessionPidToForm)\s*\(|assertFormBelongsToSessionPatient\s*\(|check_pid\s*\(|validate_pid\s*\()")
 SKIP = {"vendor", "node_modules", "tests", ".git"}
 _CACHE = {}
 def _text(p):
@@ -35,15 +35,40 @@ def _body(text, sig_end):
             d -= 1
             if d == 0: return text[i:j + 1]
     return ""
+def _class_span(text, cls):
+    """Brace span of the named class body, or None."""
+    for m in CLASSDEF.finditer(text):
+        if m.group(1) != cls:
+            continue
+        i = text.find("{", m.end())
+        if i < 0:
+            continue
+        d = 0
+        for j in range(i, min(len(text), i + 200000)):
+            if text[j] == "{": d += 1
+            elif text[j] == "}":
+                d -= 1
+                if d == 0:
+                    return (i, j)
+        return None
+    return None
+
+
 def effective(cls, method, idx, depth=0):
     if depth > 6 or cls not in idx: return None
     p, parent = idx[cls]
     t = _text(p)
-    for m in FUNC.finditer(t):
+    span = _class_span(t, cls)
+    search = t[span[0]:span[1] + 1] if span else t
+    off = span[0] if span else 0
+    for m in FUNC.finditer(search):
         if m.group(1) == method:
-            return {"cls": cls, "file": p, "body": _body(t, m.end()), "line": t.count(chr(10), 0, m.start()) + 1}
+            return {"cls": cls, "file": p, "body": _body(search, m.end()),
+                    "line": t.count(chr(10), 0, off + m.start()) + 1}
     if parent: return effective(parent, method, idx, depth + 1)
     return None
+
+
 def analyze_handler(content, handler, base, idx):
     if not REACH.search(content): return []
     t = re.sub(r"/\*.*?\*/", " ", content, flags=re.S)
