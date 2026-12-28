@@ -14,3 +14,5 @@ jobs:
         run: pip install -r requirements.txt
       - name: All tests (discovered)
         run: python tests/run_all.py
+      - name: Lead-set fingerprint consistency
+        run: python research/lead_fingerprint.py --check
