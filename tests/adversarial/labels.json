@@ -28,5 +28,10 @@
   "class_b_binding/08_safe_indirect_binds_pid_second_session.php": "SAFE",
   "class_a_guard_scoping/07_vuln_guard_on_unrelated_id.php": "VULN",
   "class_d_controller/07_vuln_positivity_is_not_ownership.php": "VULN",
-  "class_d_controller/08_vuln_same_method_name_wrong_class.php": "VULN"
+  "class_d_controller/08_vuln_same_method_name_wrong_class.php": "VULN",
+  "class_c_flow/05_vuln_filter_input_source.php": "VULN",
+  "class_c_flow/06_safe_filter_input_session_scoped.php": "SAFE",
+  "class_a_guard_scoping/08_safe_guard_arg_alias.php": "SAFE",
+  "class_a_guard_scoping/09_safe_long_bind_array.php": "SAFE",
+  "class_c_flow/07_safe_session_alias_key.php": "SAFE"
 }

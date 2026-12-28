@@ -2,7 +2,7 @@
 import re
 Q = r"[\x27\x22]"
 SESSION_RX = re.compile(r"(?:\$_SESSION\[\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\]|->get\(\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\)|PatientSessionUtil::getPid\s*\(\s*\))")
-REQUEST_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[")
+REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST)\s*,)")
 GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
 ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
 WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
@@ -17,7 +17,7 @@ def strip_comments(text):
     return text
 def _balanced(text, start, op, cl):
     depth = 0
-    for i in range(start, min(len(text), start + 6000)):
+    for i in range(start, min(len(text), start + 200000)):
         if text[i] == op: depth += 1
         elif text[i] == cl:
             depth -= 1
@@ -65,6 +65,15 @@ def resolve_provenance(text):
             if v in sess: continue
             for e in ex:
                 if any(r in taint or r in row for r in re.findall(r"\$(\w+)", e)): taint.add(v)
+    # Session provenance propagates through direct-copy aliases, symmetric with
+    # the taint loop above. Last assignment wins; tainted vars never gain trust.
+    for _ in range(3):
+        for v, ex in assigns.items():
+            if v in sess or v in taint:
+                continue
+            rhs = ex[-1].strip()
+            if rhs.startswith("$") and rhs[1:] in sess:
+                sess.add(v)
     own = set()
     for v, ex in assigns.items():
         for e in ex:
@@ -91,6 +100,21 @@ def bind_vars(text, expr, pos):
     else:
         blob = ex
     return set(re.findall(r"\$(\w+)", blob)), bool(SESSION_RX.search(blob))
+def param_rx(keys):
+    """Request-source pattern for the given identifier keys.
+
+    Covers superglobal subscripts and filter_input(), the idiom used by the legacy
+    form handlers. Single source of truth so the construction sites cannot drift.
+    Keys are required so a non-identifier key does not satisfy the gate.
+    """
+    k = "|".join(keys)
+    q = r"[\x27\x22]"
+    return re.compile(
+        r"(?:\$_(?:GET|POST|REQUEST)\s*\[\s*" + q + r"(?:" + k + r")" + q
+        + r"|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST)\s*,\s*" + q + r"(?:" + k + r")" + q + r")",
+        re.I)
+
+
 def analyze(content, prefixes):
     text = strip_comments(content)
     sess, taint, row, own, assign_sess = resolve_provenance(text)
@@ -143,7 +167,21 @@ def analyze(content, prefixes):
                     write_key_vars |= {"$" + v for v in _where_bind_vars(binds, _nbg)}
                     if verb in ("INSERT", "REPLACE") and binds:
                         write_key_vars |= set(re.findall(r"\$[a-zA-Z_][a-zA-Z0-9_]*", binds))
-                    guard_here = gvar in write_key_vars
+                    # A key var is covered when its LAST assignment before the write
+                    # is a direct copy of the guarded value. Taint is irrelevant here:
+                    # an alias legitimately carries request data; the guard is what
+                    # establishes ownership. Last-assignment-wins so a later reassign
+                    # from a request source cannot inherit protection.
+                    last_rhs = {}
+                    for am in re.finditer(r"\$([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([^;]{0,300});", scope):
+                        if am.start() < write_pos:
+                            last_rhs[am.group(1)] = am.group(2).strip()
+                    alias = {gvar}
+                    for _ in range(3):
+                        for _v, _rhs in last_rhs.items():
+                            if _rhs in alias:
+                                alias.add("$" + _v)
+                    guard_here = bool(alias & write_key_vars)
                 else:
                     guard_here = True
             else:

@@ -5,7 +5,7 @@ import idor_gates as G
 import idor_controllers as C
 PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
 REACH_RX = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
-PARAM_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[\s*[\x27\x22](?:id|form_id|formid|pid|patient_id|encounter|group_id|invoice_id|noteid|trans_id)[\x27\x22]")
+PARAM_RX = G.param_rx(["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"])
 PATH_RX = re.compile(r"(?:interface|library|portal|src|htdocs|app|modules)/[^\s)`\x27\x22]+\.php")
 SKIP = {"vendor", "node_modules", "tests", ".git"}
 def advisory_paths(advs):
@@ -48,7 +48,7 @@ SIG = json.loads(SIG_PATH.read_text(encoding="utf-8")) if SIG_PATH.exists() else
 PREFIXES = PREFIXES + [t for t in SIG["tables"] if t not in PREFIXES]
 _BASE_P = ["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"]
 _ALL_P = sorted(set(_BASE_P + SIG["params"]), key=len, reverse=True)
-PARAM_RX = re.compile(r"\$_(?:GET|POST|REQUEST)\[\s*[\x27\x22](?:" + "|".join(_ALL_P) + r")[\x27\x22]", re.I)
+PARAM_RX = G.param_rx(_ALL_P)
 print("derived targets:", len(PREFIXES), "params:", len(_ALL_P))
 
 def dir_path(p):
