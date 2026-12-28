@@ -36,6 +36,13 @@ construction structurally closed it, with no lead-set change at the current tag.
 Guard removal is an **observed count**, not a bound. The Wilson interval is the bound on
 that proportion. Per-form outcome, each reason established by source inspection:
 
+**All line references below describe mutant copies in which the ownership guard was
+artificially removed.** In shipped `v8_5_0` every one of these writes is guarded: each
+`save.php` carries `EncounterFormAccess::assertFormBelongsToSessionPatient` and the gate
+reports zero unguarded writes. Nothing in this table describes an unguarded write in a
+released version. The experiment measures detector sensitivity to guard removal, not the
+security state of any release.
+
 | Form | Re-flagged | Reason |
 |---|---|---|
 | aftercare_plan | yes | guard was the only protection |
@@ -44,7 +51,7 @@ that proportion. Per-form outcome, each reason established by source inspection:
 | transfer_summary | yes | guard was the only protection |
 | treatment_plan | yes | guard was the only protection |
 | soap | no | genuine second layer: `applySessionPidToForm` binds the session pid (`C_FormSOAP.class.php:80`) |
-| dictation | no | **detector miss** - write unguarded at `save.php:45`; file-level param gate rejects the file |
+| dictation | no | **detector miss** - in the mutant the write at `save.php:45` is unguarded; the file-level param gate rejects the file |
 | gad7 | no | **detector miss** - `save.php:55`, same cause |
 | phq9 | no | **detector miss** - `save.php:51`, same cause |
 | reviewofs | no | **detector miss** - `save.php:49`, same cause |
@@ -52,7 +59,7 @@ that proportion. Per-form outcome, each reason established by source inspection:
 
 An earlier revision of this document attributed all six non-re-flagging forms to a second
 protection layer. That was wrong for five of them. In those five the ownership gate
-correctly reports the write as unguarded, but the scan short-circuits earlier: the endpoint
+correctly reports the mutant's write as unguarded, but the scan short-circuits earlier: the endpoint
 file contains no request key from the recognised identifier list, because the identifying
 value is obtained outside the file. The request superglobals that are present carry payload
 field names, not identifiers.
