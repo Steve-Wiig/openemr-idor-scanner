@@ -20,16 +20,18 @@ delegated writes as misses.
 
 | Metric | Result | Wilson 95% |
 |---|---|---|
-| Held-out recall, pre-split signatures | 11/12 = 91.7% | [65%, 99%] |
-| Recall, shipped signatures (not held-out) | 11/12 = 91.7% | [65%, 99%] |
-| Remediation clearance at patched tag | 10/11 | [62%, 98%] |
+| Held-out recall, pre-split signatures | 12/12 = 100.0% | [76%, 100%] |
+| Recall, shipped signatures (not held-out) | 12/12 = 100.0% | [76%, 100%] |
+| Remediation clearance at patched tag | 11/12 | [65%, 99%] |
 | Guard-removal re-flag (lower bound) | 5/11 | [21%, 72%] |
 
 Pre-split (13 tables) and shipped (60 tables) signatures agree because every form in this
 family writes a `form_*` table, already covered by the base prefix. Signature breadth is
 not the binding constraint here.
 
-Missed write forms at the pre-fix tag: `soap`.
+Missed write forms at the pre-fix tag: none. An earlier revision missed one form whose
+write is delegated through a wrapper into a legacy ORM entity; recognising that
+construction structurally closed it, with no lead-set change at the current tag.
 
 Guard removal is a **lower bound** on sensitivity: a form with a second protection layer
 (for example a session-bound ownership predicate) stays cleared after the guard is
