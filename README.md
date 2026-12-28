@@ -34,10 +34,10 @@ Measured at scanner `7d218ae`, configuration 60 tables / 50 parameters, advisory
 | Tag | Leads | Novel | Known |
 |---|---|---|---|
 | v7_0_4 | 47 | 14 | 33 |
-| v8_2_0 | 47 | 15 | 32 |
-| v8_3_0 | 30 | 4 | 26 |
-| v8_4_1 | 28 | 3 | 25 |
-| v8_5_0 | 28 | 3 | 25 |
+| v8_2_0 | 48 | 15 | 33 |
+| v8_3_0 | 32 | 4 | 28 |
+| v8_4_1 | 31 | 3 | 28 |
+| v8_5_0 | 31 | 3 | 28 |
 
 Tag checkouts (detached, clean):
 
@@ -91,7 +91,7 @@ Reproduce: `research/validate_temporal.py --split 2026-07-01` (requires OpenEMR 
 
 ### Regression suite
 
-30 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+35 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).

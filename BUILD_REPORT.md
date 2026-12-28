@@ -54,7 +54,7 @@ Interpretation:
 - f_bind_count is skewed by one outlier TP (max 87 binds); the effective signal is roughly "has >= 2 binds."
 
 ## 5. Validation
-- tests/adversarial/run.py: 30/30 PASS
+- tests/adversarial/run.py: 35/35 PASS
 - tests/test_smoke.py: PASS
 - 18 temporal TPs intact in corpus: NOT CHECKED - the temporal-split TP artifact is not wired into this corpus build. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
 
