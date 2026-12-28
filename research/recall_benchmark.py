@@ -11,7 +11,7 @@ class file reached from its save handler.
 Requires local OpenEMR tag checkouts plus the schema/ownership tables used by
 validate_temporal.py. Default paths are the author's rig; edit for other hosts.
 """
-import argparse, json, math, re, shutil, subprocess, sys, tempfile
+import argparse, json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -52,8 +52,8 @@ def forms_in(text, revdir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--revisions-dir", type=Path, default=Path(r"D:\secres\openemr-differential\revisions"))
-    ap.add_argument("--workspace", type=Path, default=Path(r"D:\secres\openemr-differential\workspace"))
+    ap.add_argument("--revisions-dir", type=Path, default=os.environ.get("OPENEMR_REVISIONS"))
+    ap.add_argument("--workspace", type=Path, default=os.environ.get("OPENEMR_WORKSPACE"))
     ap.add_argument("--advisories", type=Path, default=Path("output/advisories_test.json"))
     ap.add_argument("--ghsa", default="GHSA-3mg9-27fw-m9j6")
     ap.add_argument("--split", default="2026-07-01")
@@ -62,6 +62,11 @@ def main():
     ap.add_argument("--persist-tag", default="v8_5_0")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
+    if not a.revisions_dir or not a.workspace:
+        raise SystemExit("--revisions-dir and --workspace are required "
+                         "(or set OPENEMR_REVISIONS / OPENEMR_WORKSPACE)")
+    a.revisions_dir = Path(a.revisions_dir)
+    a.workspace = Path(a.workspace)
 
     raw = json.loads(a.advisories.read_text(encoding="utf-8-sig"))
     items = []

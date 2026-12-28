@@ -94,6 +94,30 @@ def build(revdir, advs):
             "tags": tags}
 
 
+def check_fixture_count():
+    """Stated fixture counts must equal labels.json. No scan required, so CI can run it."""
+    lab = REPO / "tests" / "adversarial" / "labels.json"
+    if not lab.exists():
+        return ["labels.json missing"]
+    n = len(json.loads(lab.read_text(encoding="utf-8")))
+    bad = []
+    pats = [("README.md", r"(\d+) labeled PHP fixtures"),
+            ("ROADMAP.md", r"(\d+) regression fixtures"),
+            ("BUILD_REPORT.md", r"run\.py: (\d+)/(\d+) PASS")]
+    for rel, pat in pats:
+        p = REPO / rel
+        if not p.exists():
+            continue
+        m = re.search(pat, p.read_text(encoding="utf-8"))
+        if not m:
+            bad.append(rel + ": no fixture count found")
+            continue
+        nums = {int(g) for g in m.groups()}
+        if nums != {n}:
+            bad.append("%s: states %s, labels.json has %d" % (rel, sorted(nums), n))
+    return bad
+
+
 def check_matrix(base):
     text = (REPO / "README.md").read_text(encoding="utf-8")
     rows = {m.group(1): (int(m.group(2)), int(m.group(3)), int(m.group(4)))
@@ -137,7 +161,7 @@ def main():
         raise SystemExit("baseline missing: " + str(a.baseline))
     base = json.loads(a.baseline.read_text(encoding="utf-8"))
 
-    bad = check_matrix(base)
+    bad = check_matrix(base) + check_fixture_count()
     if bad:
         print("MATRIX DRIFT:")
         for b in bad:

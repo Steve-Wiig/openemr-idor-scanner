@@ -71,7 +71,7 @@ time even when the count does not. Adjudications are recorded per path, not per 
 
 To break the circular-evaluation problem, signatures were derived ONLY from advisories published before 2026-07-01 (83 advisories), then the frozen detector scanned tags released after that date. A lead is an independent true positive if it is detected in v8_2_0, is NOT named in any pre-split advisory, and is either (a) cleared by the v8_3_0 remediation or (b) named in a post-split advisory and still present at v8_5_0.
 
-**Result: 18 independently confirmed true positives, 0 false positives among independently adjudicated leads. Wilson 95% CI [82%, 100%], n=18.**
+**Result: 18 independently confirmed true positives, 0 false positives among independently adjudicated leads. Wilson 95% CI [82%, 100%], n=18.** These are criterion-derived independent labels; per-file adjudication records are not yet published, and re-verification against the current revision is in progress. The criterion selects for true positives - see the selection caveat below.
 
 Caveats, stated plainly:
 
@@ -79,18 +79,11 @@ Caveats, stated plainly:
 
 - This is the independently-adjudicable subset; about 8 leads remain pending manual/rig adjudication.
 
-- Pre-split signatures are narrow (13 tables / 8 params vs 66/50 from the full corpus), so recall is correspondingly lower; this measures precision on what the narrow detector catches.
+- Pre-split signatures are narrow (13 tables / 8 params vs 60/50 from the full corpus), so recall is correspondingly lower; this measures precision on what the narrow detector catches.
 
 - 9 of the 18 are wave-attributed (confirmed by the 8.3.0 remediation timing); 1 (eye_mag SpectacleRx) was added via v8_4_1 broadening with a diff-verified guard addition; 2 are advisory-named and cleared; 6 are advisory-named and persist unfixed.
 
 - Broadening to v8_4_1 also surfaced history_sdoh_health_concerns.php, but a guard-density diff (v8_2_0 vs v8_4_1) showed no guard change, so it was excluded as a detection artifact.
-
-- v1.7 guard-scoping improvements (guard dominance, variable overlap, call-site arg extraction) corrected 2 false labels from the prior count and surfaced 1 new cross-patient IDOR (handled via private disclosure). The independent sample is now 18 TP with improved accuracy.
-
-- v1.8 adds Class C flow-provenance fixtures and makes request-derived taint dominate trusted provenance (fail-closed). Adversarial suite now 7/7; the live v8_5_0 lead set and the 18-label temporal sample are unchanged.
-
-- v1.9 adds Class B positional-bind fixtures and makes the scoped ownership check position-aware (only the patient-scoping WHERE bind must be trusted). Adversarial suite now 11/11; the live v8_5_0 lead set and the 18-label temporal sample are unchanged.
-- Path B complete: adversarial regression suite now covers Classes A-E (19 at Path B, 27 after later correctness passes), all passing and gated in CI. Classes D and E confirmed no detector gap; fixtures added as regression tests.
 
 Selection caveat: the independence rule (not named in pre-split advisories + cleared by a post-split fix) selects FOR true positives. Design-negative false positives (e.g. admin-only functions) tend to be advisory-named and thus excluded. Two admin/super FPs (procedure_order delete handlers) were adjudicated but fall in pre_paths and are excluded from the independent count. The 100% is therefore on a TP-favoring sample, not a random one.
 
@@ -98,7 +91,7 @@ Reproduce: `research/validate_temporal.py --split 2026-07-01` (requires OpenEMR 
 
 ### Regression suite
 
-27 labeled PHP fixtures (19 at Path B, expanded by later correctness passes) across five weakness classes, all passing and enforced in CI
+30 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
@@ -170,7 +163,7 @@ Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the ful
 
 ## Status
 
-v1.0. Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
+v1.10 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
 
 ## Security
 

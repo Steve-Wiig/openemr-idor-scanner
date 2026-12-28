@@ -20,7 +20,9 @@ ADVERSARIAL_DIR = REPO_ROOT / "tests" / "adversarial" / "fixtures"
 ADVERSARIAL_LABELS_FILE = ADVERSARIAL_DIR.parent / "labels.json"
 OUTPUT_DIR = REPO_ROOT / "output"
 
-OPENEMR_REVISIONS = Path(os.environ.get("OPENEMR_REVISIONS", r"D:\secres\openemr-differential\revisions"))
+# No local default: set OPENEMR_REVISIONS to resolve historical source text.
+_REV_ENV = os.environ.get("OPENEMR_REVISIONS")
+OPENEMR_REVISIONS = Path(_REV_ENV) if _REV_ENV else None
 DEFAULT_OPENEMR_VERSION = "v8_5_0"
 
 CORPUS_PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
@@ -48,6 +50,10 @@ SEED_LEADS: List[Tuple[str, str, Optional[str], str]] = []
 
 
 def _openemr_source(rel_path: str, version: Optional[str] = None) -> Optional[str]:
+    # OPENEMR_REVISIONS is unset when no local checkouts are configured; the caller
+    # treats an unresolved source as a skip, not as an empty file.
+    if OPENEMR_REVISIONS is None:
+        return None
     order = []
     if version:
         order.append(version)

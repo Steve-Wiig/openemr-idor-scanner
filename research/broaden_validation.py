@@ -4,10 +4,20 @@ import json, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_temporal as vt
-advisories = Path(r"D:\secres\openemr-differential\workspace\advisories_all_states.json")
-schema = Path(r"D:\secres\openemr-differential\workspace\config\rig_tables.txt")
-ownership = Path(r"D:\secres\openemr-differential\workspace\config\ownership_cols2.tsv")
-revisions = Path(r"D:\secres\openemr-differential\revisions")
+import os
+
+
+def _req(name):
+    v = os.environ.get(name)
+    if not v:
+        raise SystemExit(name + " must be set (local OpenEMR workspace path)")
+    return Path(v)
+
+
+advisories = _req("OPENEMR_ADVISORIES")
+schema = _req("OPENEMR_SCHEMA")
+ownership = _req("OPENEMR_OWNERSHIP")
+revisions = _req("OPENEMR_REVISIONS")
 split = "2026-07-01"
 raw = json.loads(advisories.read_text(encoding="utf-8-sig"))
 items = []

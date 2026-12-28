@@ -54,7 +54,7 @@ Interpretation:
 - f_bind_count is skewed by one outlier TP (max 87 binds); the effective signal is roughly "has >= 2 binds."
 
 ## 5. Validation
-- tests/adversarial/run.py: 19/19 PASS
+- tests/adversarial/run.py: 30/30 PASS
 - tests/test_smoke.py: PASS
 - 18 temporal TPs intact in corpus: NOT CHECKED - the temporal-split TP artifact is not wired into this corpus build. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
 
@@ -62,7 +62,7 @@ Interpretation:
 - Lead line extracted from lead["unguarded"][0][1] (regex method) or lead["chain"][0]["line"] (controller method).
 - labels.jsonl labels are per-file (no line field). All leads from a labeled file inherit that file's label; dedup by (file, line).
 - Label-source precedence: labels.jsonl > adversarial fixture > seed list > known_vulns.json.
-- source_text resolved via resolve_source_text(): scanner repo first, then D:\secres\openemr-differential\revisions\<version>\.
+- source_text resolved via resolve_source_text(): scanner repo first, then <OPENEMR_REVISIONS>/<version>/.
 - Adversarial fixtures: VULN -> TP, SAFE -> FP; SAFE fixtures with no unguarded write skipped.
 - Seed paths that cannot be resolved are skipped with a warning.
 - AST features are explicit stubs returning 0; real tree-sitter logic deferred.
