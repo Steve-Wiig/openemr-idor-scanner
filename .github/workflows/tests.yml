@@ -12,9 +12,5 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Smoke test
-        run: python tests/test_smoke.py
-      - name: Adversarial regression suite
-        run: python tests/adversarial/run.py
-      - name: Scan-level regressions
-        run: python tests/test_scan_regressions.py
+      - name: All tests (discovered)
+        run: python tests/run_all.py
