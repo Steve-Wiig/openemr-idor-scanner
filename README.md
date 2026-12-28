@@ -24,27 +24,46 @@ Static analysis for Insecure Direct Object Reference (IDOR) patterns in OpenEMR.
 
 ### Remediation tracking (out-of-sample)
 
-Signatures derived from advisory text; the same frozen detector run against five tags:
+Signatures are derived from **published** advisory text only. Lead counts depend on the
+scanner revision, the signature configuration, and the advisory corpus used for known-path
+labelling, so every measurement below is pinned to those inputs.
+
+Measured at scanner `6cced50`, configuration 60 tables / 50 parameters, advisory corpus
+345 published advisories:
 
 | Tag | Leads | Novel | Known |
-
 |---|---|---|---|
+| v7_0_4 | 44 | 12 | 32 |
+| v8_2_0 | 44 | 13 | 31 |
+| v8_3_0 | 30 | 4 | 26 |
+| v8_4_1 | 28 | 3 | 25 |
+| v8_5_0 | 28 | 3 | 25 |
 
-| v7_0_4 | 46 | 13 | 33 |
+Tag checkouts (detached, clean):
 
-| v8_2_0 | 46 | 14 | 32 |
+| Tag | Commit |
+|---|---|
+| v7_0_4 | 466c4a32aa |
+| v8_2_0 | 6125a2fd80 |
+| v8_3_0 | ebb62eb303 |
+| v8_4_1 | a43edad9ea |
+| v8_5_0 | c1b2b8bcbe |
 
-| v8_3_0 | 29 | 4 | 25 |
+The cliff at v8_3_0 matches a known large-scale remediation wave. The forms that disappear
+there are exactly the ones that advisory names. The detector was not told where the fixes landed.
 
-| v8_4_1 | 27 | 3 | 24 |
-
-| v8_5_0 | 27 | 3 | 24 |
-
-The cliff at v8_3_0 matches a known large-scale remediation wave. The forms that disappear there are exactly the ones that advisory names. The detector was not told where the fixes landed.
+Earlier revisions of this table reported different counts. They are not comparable: the
+detector's guard-scoping rules were tightened after the first measurement, and the public
+signature set is derived from published advisories only. Counts from different scanner
+revisions or configurations should not be compared directly.
 
 ### Adjudication at v8_5_0
 
 Three novel candidates were manually adjudicated: one confirmed true positive (reproduced at runtime against a local install and reported privately to the maintainers), two dismissed - one gated by a module ACL, one cross-patient by design.
+
+"Novel" means the path is not named in the advisory corpus used for labelling. As advisories
+are published, previously-novel paths become known, so the membership of this set changes over
+time even when the count does not. Adjudications are recorded per path, not per count.
 
 **This is a sample of three. It is not a precision estimate.** Specific file paths and reproduction steps for the unpatched finding are withheld pending upstream remediation.
 
