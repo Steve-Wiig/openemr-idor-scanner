@@ -45,11 +45,15 @@ def git(*a, cwd=None):
 def _dirty():
     """True if tracked source differs from HEAD, or untracked files exist under src/.
 
-    Untracked artifacts elsewhere (this script's own output, for example) do not
-    change scanner behaviour and must not mark a measurement as dirty.
+    The baseline itself is tracked, so regenerating it always shows as a modification;
+    it is excluded, otherwise the file could never record a clean measurement. Untracked
+    artifacts elsewhere do not change scanner behaviour either.
     """
-    if git("status", "--porcelain", "--untracked-files=no", cwd=str(REPO)):
-        return True
+    baseline_rel = "config/lead_fingerprint.json"
+    for line in git("status", "--porcelain", "--untracked-files=no", cwd=str(REPO)).splitlines():
+        path = line[3:].strip().replace(chr(92), "/")
+        if path and path != baseline_rel:
+            return True
     for line in git("ls-files", "--others", "--exclude-standard", cwd=str(REPO)).splitlines():
         if line.strip().replace(chr(92), "/").startswith("src/"):
             return True

@@ -54,7 +54,7 @@ here describes an unguarded write in a released version.
 | transfer_summary | yes | guard was the only protection |
 | treatment_plan | yes | guard was the only protection |
 
-This section has been corrected twice, and both corrections are worth recording.
+This section has been corrected three times, and each correction is worth recording.
 
 The first revision attributed all six non-re-flagging forms to a second protection layer.
 That was wrong for five of them: the ownership gate did report the mutant's write as
@@ -78,6 +78,8 @@ and the controller allowlist had accepted it as such. Removing it closes the mis
 
 Three related weaknesses surfaced during the same work and are now fixed: the controller
 guard allowlist matched the whole `EncounterFormAccess::` prefix, so a positivity check
+counted as an ownership guard; guard coverage did not follow direct-copy aliases; and pid
+normalisation was accepted as ownership.
 counted as an ownership guard; and guard coverage did not follow direct-copy aliases.
 
 ## Limits
