@@ -45,7 +45,7 @@
 
 - Single best feature: tie - f_bind_count and f_has_acl_check, both score 20 vs baseline 17.
 - Score vs baseline: 20 vs 17 (margin 3).
-- Recall@18-TP: NOT CHECKED (see section 5). Best-feature corpus recall is 0.8824 (15 of 17 TPs), which FAILS the 1.0 recall gate.
+- Recall@18-TP: NOT CHECKED (historical recall-gate denominator; the pooled 18-TP figure was later withdrawn - see README validation) (see section 5). Best-feature corpus recall is 0.8824 (15 of 17 TPs), which FAILS the 1.0 recall gate.
 
 Interpretation:
 - Two features beat baseline, but both fail the recall gate (0.8824 < 1.0). A threshold filter on either would drop 2 real TPs. Only a score-only ranker (annotate, never drop) is defensible.
@@ -56,7 +56,7 @@ Interpretation:
 ## 5. Validation
 - tests/adversarial/run.py: 38/38 PASS
 - tests/test_smoke.py: PASS
-- Temporal-split labels intact in corpus: NOT CHECKED. The temporal harness emits several lists (cleared-at-v8_3_0, cleared-at-v8_4_1, persisting-named, triage) with different evidentiary standards; none are wired into this corpus build. See README validation section. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
+- Temporal-split labels intact in corpus: NOT CHECKED. The temporal harness emits several lists (cleared-at-v8_3_0, cleared-at-v8_4_1, persisting-named, triage) with different evidentiary standards; none are wired into this corpus build. See README validation section. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs (historical recall-gate denominator; the pooled 18-TP figure was later withdrawn - see README validation) must be verified separately after they are added as a label source.
 
 ## 6. Decisions & assumptions
 - Lead line extracted from lead["unguarded"][0][1] (regex method) or lead["chain"][0]["line"] (controller method).
