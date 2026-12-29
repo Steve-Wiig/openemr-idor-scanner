@@ -28,7 +28,7 @@ Signatures are derived from **published** advisory text only. Lead counts depend
 scanner revision, the signature configuration, and the advisory corpus used for known-path
 labelling, so every measurement below is pinned to those inputs.
 
-Measured at scanner `6ba36d7`, configuration 60 tables / 50 parameters, advisory corpus
+Measured at scanner `28311ee`, configuration 60 tables / 50 parameters, advisory corpus
 345 published advisories:
 
 | Tag | Leads | Novel | Known |
@@ -36,8 +36,8 @@ Measured at scanner `6ba36d7`, configuration 60 tables / 50 parameters, advisory
 | v7_0_4 | 47 | 14 | 33 |
 | v8_2_0 | 48 | 15 | 33 |
 | v8_3_0 | 32 | 4 | 28 |
-| v8_4_1 | 31 | 3 | 28 |
-| v8_5_0 | 31 | 3 | 28 |
+| v8_4_1 | 30 | 3 | 27 |
+| v8_5_0 | 30 | 3 | 27 |
 
 Tag checkouts (detached, clean):
 
@@ -95,7 +95,7 @@ Reproduce: `python research/validate_temporal.py --split 2026-07-01 --advisories
 
 ### Regression suite
 
-36 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+38 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
