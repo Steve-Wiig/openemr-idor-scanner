@@ -101,7 +101,7 @@ Reproduce: `python research/validate_temporal.py --split 2026-07-01 --advisories
 - Class A: guard scoping (guard must precede and cover the write key).
 - Class B: positional binding (only the patient-scoping WHERE bind must be trusted).
 - Class C: flow provenance (request-derived taint dominates trusted provenance).
-- Class D: controller/class-method resolution (inheritance walk, fail-closed).
+- Class D: controller/class-method resolution (inheritance walk, fail-closed). Fixtures 02, 03 contain inline SQL and are flagged by the SQL ownership lane before controller resolution, so Class D is not purely controller-lane coverage.
 - Class E: parsing edges (comments stripped, heredoc SQL detected, string mentions inert).
 
 Classes D and E confirmed no detector gap; their fixtures are regression tests, not
