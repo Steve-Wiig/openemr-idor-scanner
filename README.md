@@ -20,6 +20,8 @@ Static analysis for Insecure Direct Object Reference (IDOR) patterns in OpenEMR.
 
 - **Not complete.** Caller-side guards, dynamic dispatch, and some include paths are invisible to it.
 
+- **Not every endpoint.** The reach gate requires an include of `globals.php`; endpoints that bootstrap differently are not scanned. Files that cannot be read are reported in `stats.read_errors`, never treated as cleared.
+
 ## Validation
 
 ### Remediation tracking (out-of-sample)

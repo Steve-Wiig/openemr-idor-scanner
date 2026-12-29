@@ -27,11 +27,14 @@ def scan(target, known):
     idx = C.build_index(target)
     print("scanning", len(files), "files", flush=True)
     leads, t0 = {}, time.time()
+    read_errors = []
     for _i, f in enumerate(files):
         if _i % 500 == 0: print("  %d/%d files" % (_i, len(files)), flush=True)
         rel = str(f.relative_to(target)).replace("\\", "/")
         try: c = f.read_text(encoding="utf-8", errors="replace")
-        except Exception: continue
+        except Exception as e:
+            read_errors.append({"file": rel, "error": type(e).__name__})
+            continue
         v = verdict(c)
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
             leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": v["detail"]["unguarded_writes"][:6]}
@@ -41,7 +44,8 @@ def scan(target, known):
                 leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3]}
     print("phase1 leads", len(leads), "%.1fs" % (time.time() - t0), flush=True)
     out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
-    return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]]}
+    stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
+    return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]], "stats": stats}
 SIG_PATH = Path(__file__).resolve().parents[1] / "config" / "advisory_signatures.json"
 SIG = json.loads(SIG_PATH.read_text(encoding="utf-8")) if SIG_PATH.exists() else {"tables": [], "params": []}
 PREFIXES = PREFIXES + [t for t in SIG["tables"] if t not in PREFIXES]
@@ -99,6 +103,10 @@ def main():
     res["schema_version"] = "1.0"
     a.output.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print("leads", len(res["leads"]), "novel", len(res["novel"]), "known", len(res["known"]))
+    _re = res.get("stats", {}).get("read_errors", [])
+    if _re:
+        print("WARNING: %d file(s) could not be read and were NOT scanned (stats.read_errors):" % len(_re), file=sys.stderr)
+        for e in _re[:20]: print("  UNREADABLE", e["file"], e["error"], file=sys.stderr)
     for l in res["novel"][:25]: print("  NOVEL", l["file"], l["method"])
 if __name__ == "__main__":
     main()

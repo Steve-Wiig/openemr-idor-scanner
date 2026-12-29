@@ -71,16 +71,34 @@ def case_include_guard_definition():
     return lead_count(t)
 
 
+def case_read_error_reported():
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "real.php").write_text(VULN, encoding="utf-8")
+    (t / "trap.php").mkdir()  # directory matching *.php -> read_text raises
+    out = Path(t) / "out.json"; adv = Path(t) / "adv.json"
+    adv.write_text("[]", encoding="utf-8")
+    subprocess.run([sys.executable, str(SCAN), "--target", str(t),
+                    "--advisories", str(adv), "--output", str(out)],
+                   capture_output=True, text=True)
+    if not out.exists(): return 0
+    res = json.loads(out.read_text(encoding="utf-8"))
+    errs = {e["file"] for e in res.get("stats", {}).get("read_errors", [])}
+    leads = {l["file"] for l in res.get("leads", [])}
+    return 1 if ("trap.php" in errs and "real.php" in leads) else 0
+
+
 def main():
     cases = [
         ("skip-relative-to-target-root", case_vendor_root),
         ("include-guard-definition-not-invocation", case_include_guard_definition),
+        ("read-error-reported-not-cleared", case_read_error_reported),
     ]
     failed = 0
     for name, fn in cases:
         n = fn()
         ok = n >= 1
-        print(("PASS  " if ok else "FAIL  ") + name + ": leads=" + str(n) + " (expected >= 1)")
+        print(("PASS  " if ok else "FAIL  ") + name + ": count=" + str(n) + " (expected >= 1)")
         if not ok:
             failed += 1
     total = len(cases)

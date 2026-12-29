@@ -6,6 +6,7 @@ scan.py writes a JSON object with these top-level keys:
 - leads (array): all findings, sorted known-first then by file path.
 - novel (array): subset of leads where known == false.
 - known (array): subset of leads where known == true (path matched the advisory corpus).
+- stats (object): files_considered (int), files_scanned (int), read_errors (array of {file, error}). A file that could not be read is counted in read_errors and is NOT treated as cleared.
 
 Each lead object:
 
