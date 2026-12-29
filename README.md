@@ -69,25 +69,29 @@ time even when the count does not. Adjudications are recorded per path, not per 
 
 ### Held-out temporal-split validation (first independent sample)
 
-To break the circular-evaluation problem, signatures were derived ONLY from advisories published before 2026-07-01 (83 advisories), then the frozen detector scanned tags released after that date. A lead is an independent true positive if it is detected in v8_2_0, is NOT named in any pre-split advisory, and is either (a) cleared by the v8_3_0 remediation or (b) named in a post-split advisory and still present at v8_5_0.
+To break the circular-evaluation problem, signatures were derived ONLY from advisories published before 2026-07-01 (83 advisories), then the frozen detector scanned tags released after that date.
 
-**Result: 18 independently confirmed true positives, 0 false positives among independently adjudicated leads. Wilson 95% CI [82%, 100%], n=18.** These are criterion-derived independent labels; per-file adjudication records are not yet published, and re-verification against the current revision is in progress. The criterion selects for true positives - see the selection caveat below.
+**What the harness prints:**
 
-Caveats, stated plainly:
+The harness produces four lists with different evidentiary standards:
+
+- **13 strong independent labels** (v8_2_0 leads not named in pre-split advisories, cleared by v8_3_0 remediation)
+- **2 additional at v8_4_1** (cleared later but not at v8_3_0)
+- **9 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
+- **20 triage queue** (leads not named in post-split advisories, requiring manual/rig adjudication)
+
+These are different quantities. The 13 are confirmed by remediation timing. The 9 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.
+
+**Per-file adjudication records are not published.** Specific file paths and reproduction steps for unpatched findings are withheld pending upstream remediation. The harness output is saved in `output/harness_runs.local/` (gitignored) for local verification.
+
+Caveats:
 
 - Family-specific sample (the form-IDOR patterns the pre-split signatures cover), not arbitrary code.
+- Pre-split signatures are narrow (13 tables / 8 params vs 60/50 from the full corpus), so recall is correspondingly lower.
+- The criterion selects for true positives by construction: any detector change that suppresses a lead at v8_3_0 creates a TP. This is a selected statistic, not a precision estimate.
+- Wilson intervals are not reported because the denominator is not a random sample and the numerator pools different evidentiary standards.
 
-- This is the independently-adjudicable subset; about 8 leads remain pending manual/rig adjudication.
-
-- Pre-split signatures are narrow (13 tables / 8 params vs 60/50 from the full corpus), so recall is correspondingly lower; this measures precision on what the narrow detector catches.
-
-- 9 of the 18 are wave-attributed (confirmed by the 8.3.0 remediation timing); 1 (eye_mag SpectacleRx) was added via v8_4_1 broadening with a diff-verified guard addition; 2 are advisory-named and cleared; 6 are advisory-named and persist unfixed.
-
-- Broadening to v8_4_1 also surfaced history_sdoh_health_concerns.php, but a guard-density diff (v8_2_0 vs v8_4_1) showed no guard change, so it was excluded as a detection artifact.
-
-Selection caveat: the independence rule (not named in pre-split advisories + cleared by a post-split fix) selects FOR true positives. Design-negative false positives (e.g. admin-only functions) tend to be advisory-named and thus excluded. Two admin/super FPs (procedure_order delete handlers) were adjudicated but fall in pre_paths and are excluded from the independent count. The 100% is therefore on a TP-favoring sample, not a random one.
-
-Reproduce: `research/validate_temporal.py --split 2026-07-01 --advisories <corpus.json> --schema <tables.txt> --ownership <ownership.tsv> --revisions-dir <checkouts>` (all four inputs are required; none is committed).
+Reproduce: `python research/validate_temporal.py --split 2026-07-01 --advisories <corpus.json> --schema <tables.txt> --ownership <ownership.tsv> --revisions-dir <checkouts>` (all four inputs are required; none are committed).
 
 ### Regression suite
 
