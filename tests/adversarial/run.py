@@ -66,7 +66,9 @@ def main():
 
     total = passed + failed
     print(f"\n{passed} passed, {failed} failed out of {total} (skipped {skipped})")
-    sys.exit(1 if failed > 0 else 0)
+    if skipped:
+        print(f"ERROR: {skipped} fixture(s) have no label; treated as failure")
+    sys.exit(1 if (failed > 0 or skipped > 0) else 0)
 
 
 if __name__ == "__main__":

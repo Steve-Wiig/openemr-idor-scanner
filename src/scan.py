@@ -26,13 +26,12 @@ def scan(target, known):
     files = sorted([p for p in target.rglob("*.php") if not (set(p.relative_to(target).parts[:-1]) & SKIP)], key=str)
     idx = C.build_index(target)
     print("scanning", len(files), "files", flush=True)
-    leads, raw, t0 = {}, {}, time.time()
+    leads, t0 = {}, time.time()
     for _i, f in enumerate(files):
         if _i % 500 == 0: print("  %d/%d files" % (_i, len(files)), flush=True)
         rel = str(f.relative_to(target)).replace("\\", "/")
         try: c = f.read_text(encoding="utf-8", errors="replace")
         except Exception: continue
-        raw[rel] = c
         v = verdict(c)
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
             leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": v["detail"]["unguarded_writes"][:6]}

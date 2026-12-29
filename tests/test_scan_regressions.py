@@ -11,6 +11,7 @@ because both depend on the layout of the scan target rather than one file:
 Run: python tests/test_scan_regressions.py   (exit 0 = pass, 1 = fail)
 """
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCAN = ROOT / "src" / "scan.py"
+_TMP = []
 
 VULN = (
     "<?php\n"
@@ -42,7 +44,9 @@ def lead_count(target):
 
 
 def case_vendor_root():
-    t = Path(tempfile.mkdtemp()) / "vendor"
+    base = Path(tempfile.mkdtemp())
+    _TMP.append(base)
+    t = base / "vendor"
     t.mkdir()
     (t / "v.php").write_text(VULN, encoding="utf-8")
     return lead_count(t)
@@ -50,6 +54,7 @@ def case_vendor_root():
 
 def case_include_guard_definition():
     t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
     (t / "endpoint.php").write_text(
         "<?php\n"
         "require_once(\"../../globals.php\");\n"
@@ -80,6 +85,8 @@ def main():
             failed += 1
     total = len(cases)
     print(str(total - failed) + " passed, " + str(failed) + " failed out of " + str(total))
+    for _p in _TMP:
+        shutil.rmtree(_p, ignore_errors=True)
     sys.exit(1 if failed else 0)
 
 
