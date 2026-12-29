@@ -8,7 +8,7 @@
 - BUILD_REPORT.md: this report
 
 ## 2. Feature catalog
-13 features (under the 15-feature cap). See src/idor_features.py.
+14 features (under the 15-feature cap). See src/idor_features.py.
 - General (8): f_verb_update, f_verb_delete, f_verb_insert, f_verb_replace, f_bind_count, f_has_guard_call, f_has_acl_check, f_is_admin_path
 - WHERE-pid-scoping (1): f_where_has_pid
 - own-record (1): f_insert_no_where
@@ -54,7 +54,7 @@ Interpretation:
 - f_bind_count is skewed by one outlier TP (max 87 binds); the effective signal is roughly "has >= 2 binds."
 
 ## 5. Validation
-- tests/adversarial/run.py: 35/35 PASS
+- tests/adversarial/run.py: 36/36 PASS
 - tests/test_smoke.py: PASS
 - 18 temporal TPs intact in corpus: NOT CHECKED - the temporal-split TP artifact is not wired into this corpus build. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
 
@@ -72,7 +72,7 @@ Interpretation:
 ## 7. Blockers / what was NOT built
 - No trained model (out of scope).
 - AST features are stubs (zeros); ast_phase4b.py tree-sitter logic not refactored in.
-- 18 PENDING rows in labels.jsonl skipped; only 12 confident labels used.
+- 18 PENDING corpus rows in labels.jsonl skipped; only 12 confident labels used. These are corpus rows, not scanner leads; the README's pending-adjudication figure counts a different population.
 - 18 temporal-split TPs not yet in this corpus.
 - Corpus (23 samples) is below the realistic threshold for modeling; dominant FP class unrepresented.
 

@@ -28,7 +28,12 @@ ROW = re.compile(r"(?m)^\|\s*(v[\w_]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*
 
 
 def sha(p):
-    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    """Hash with line endings normalised to LF, matching the committed git blob.
+
+    A checkout with core.autocrlf gives CRLF in the working tree, so hashing raw
+    bytes produces a pin no reader of the published file can reproduce.
+    """
+    return hashlib.sha256(Path(p).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def git(*a, cwd=None):
@@ -92,6 +97,22 @@ def build(revdir, advs):
             "config_sha256": sha(REPO / "config" / "advisory_signatures.json"),
             "corpus_sha256": sha(advs),
             "tags": tags}
+
+
+def check_pins(base):
+    """Provenance pins must hold, not just counts. A gate that passes over a stale
+    pin manufactures confidence, which is worse than having no gate."""
+    bad = []
+    cfg = REPO / "config" / "advisory_signatures.json"
+    if cfg.exists() and sha(cfg) != base.get("config_sha256"):
+        bad.append("config_sha256 does not match the shipped signature file")
+    text = (REPO / "README.md").read_text(encoding="utf-8")
+    m = re.search(r"Measured at scanner `([0-9a-f]{7,})`", text)
+    if not m:
+        bad.append("README carries no scanner pin")
+    elif m.group(1) != base.get("scanner_commit"):
+        bad.append("README scanner pin %s != baseline %s" % (m.group(1), base.get("scanner_commit")))
+    return bad
 
 
 def check_fixture_count():
@@ -161,7 +182,7 @@ def main():
         raise SystemExit("baseline missing: " + str(a.baseline))
     base = json.loads(a.baseline.read_text(encoding="utf-8"))
 
-    bad = check_matrix(base) + check_fixture_count()
+    bad = check_matrix(base) + check_fixture_count() + check_pins(base)
     if bad:
         print("MATRIX DRIFT:")
         for b in bad:

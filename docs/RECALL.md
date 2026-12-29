@@ -23,7 +23,7 @@ delegated writes as misses.
 | Held-out recall, pre-split signatures | 12/12 = 100.0% | [76%, 100%] |
 | Recall, shipped signatures (not held-out) | 12/12 = 100.0% | [76%, 100%] |
 | Remediation clearance at patched tag | 11/12 | [65%, 99%] |
-| Guard-removal re-flag (observed) | 10/11 = 90.9% | [62%, 98%] |
+| Guard-removal re-flag (observed) | 11/11 = 100.0% | [74%, 100%] |
 
 Pre-split (13 tables) and shipped (60 tables) signatures agree because every form in this
 family writes a `form_*` table, already covered by the base prefix. Signature breadth is
@@ -50,7 +50,7 @@ here describes an unguarded write in a released version.
 | phq9 | yes | same cause as dictation |
 | reviewofs | yes | same cause as dictation |
 | sdoh | yes | same cause as dictation |
-| soap | no | genuine second layer: `applySessionPidToForm` binds the session pid (`C_FormSOAP.class.php:80`) |
+| soap | yes | detected once pid normalisation was excluded from the ownership allowlist |
 | transfer_summary | yes | guard was the only protection |
 | treatment_plan | yes | guard was the only protection |
 
@@ -65,10 +65,18 @@ also wrong. It is read in the file, through `filter_input(INPUT_GET, 'id', ...)`
 the request-source pattern did not recognise. The superglobals that are present carry
 payload field names, which is what made the file look identifier-free.
 
-With that idiom recognised, sensitivity is **10/11 = 90.9%**, Wilson 95% [62%, 98%]. The one
-remaining non-re-flag is a genuine second protection layer, not a detector miss.
+With those idioms recognised, sensitivity is **11/11 = 100.0%**, Wilson 95% [74%, 100%].
 
-Two related weaknesses surfaced during the same work and are now fixed: the controller
+A third correction was needed here. The soap non-re-flag was attributed to a second
+protection layer, `applySessionPidToForm`. That was wrong: the method only calls
+`set_pid($sessionPid)` and denies when no patient session exists. It never checks that
+the form belongs to that patient. `ORDataObject::persist()` builds `INSERT ... SET` over
+every column including the primary key and appends `ON DUPLICATE KEY UPDATE`, while
+`populate()` loads by `WHERE id = ?`. A foreign form id therefore overwrites the victim
+row and re-owns it to the attacker's session pid. Normalising pid is not authorisation,
+and the controller allowlist had accepted it as such. Removing it closes the miss.
+
+Three related weaknesses surfaced during the same work and are now fixed: the controller
 guard allowlist matched the whole `EncounterFormAccess::` prefix, so a positivity check
 counted as an ownership guard; and guard coverage did not follow direct-copy aliases.
 
@@ -101,5 +109,5 @@ python research/recall_benchmark.py --out output/recall_benchmark.local.json
 ```
 
 Requires local tag checkouts and the schema/ownership tables used by
-`research/validate_temporal.py`. Default paths are the author's rig.
+`research/validate_temporal.py`. Inputs are required arguments or environment variables.
 

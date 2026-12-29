@@ -28,7 +28,7 @@ Signatures are derived from **published** advisory text only. Lead counts depend
 scanner revision, the signature configuration, and the advisory corpus used for known-path
 labelling, so every measurement below is pinned to those inputs.
 
-Measured at scanner `7d218ae`, configuration 60 tables / 50 parameters, advisory corpus
+Measured at scanner `0905238`, configuration 60 tables / 50 parameters, advisory corpus
 345 published advisories:
 
 | Tag | Leads | Novel | Known |
@@ -87,11 +87,11 @@ Caveats, stated plainly:
 
 Selection caveat: the independence rule (not named in pre-split advisories + cleared by a post-split fix) selects FOR true positives. Design-negative false positives (e.g. admin-only functions) tend to be advisory-named and thus excluded. Two admin/super FPs (procedure_order delete handlers) were adjudicated but fall in pre_paths and are excluded from the independent count. The 100% is therefore on a TP-favoring sample, not a random one.
 
-Reproduce: `research/validate_temporal.py --split 2026-07-01` (requires OpenEMR tag checkouts and the advisory corpus).
+Reproduce: `research/validate_temporal.py --split 2026-07-01 --advisories <corpus.json> --schema <tables.txt> --ownership <ownership.tsv> --revisions-dir <checkouts>` (all four inputs are required; none is committed).
 
 ### Regression suite
 
-35 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+36 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
