@@ -24,19 +24,32 @@ def _balanced(text, start, op, cl):
             if depth == 0: return text[start:i + 1], i
     return None, -1
 def _split_args(s):
+    """Split top-level comma-separated args; quoted strings and heredoc/nowdoc
+    bodies are single tokens so their internal commas do not split the args."""
     out, depth, cur, q = [], 0, "", None
-    for ch in s:
+    i, n = 0, len(s)
+    while i < n:
+        ch = s[i]
         if q:
             cur += ch
             if ch == q: q = None
-            continue
-        if ch in "\x27\x22":
-            q = ch; cur += ch; continue
+            i += 1; continue
+        if s[i:i+3] == "<<<":
+            m = re.match(r"<<<[ \t]*(['\x22]?)(\w+)\1\r?\n", s[i:])
+            if m:
+                label = m.group(2); body = i + m.end()
+                close = re.search(r"(?m)^[ \t]*" + re.escape(label) + r"\b", s[body:])
+                end = body + close.end() if close else n
+                cur += s[i:end]; i = end; continue
+        if ch in "'\x22":
+            q = ch; cur += ch; i += 1; continue
         if ch in "([{": depth += 1
         elif ch in ")]}": depth -= 1
         if ch == "," and depth == 0:
             out.append(cur.strip()); cur = ""
-        else: cur += ch
+        else:
+            cur += ch
+        i += 1
     if cur.strip(): out.append(cur.strip())
     return out
 def call_sites(text):
