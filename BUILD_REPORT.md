@@ -72,12 +72,12 @@ Interpretation:
 ## 7. Blockers / what was NOT built
 - No trained model (out of scope).
 - AST features are stubs (zeros); ast_phase4b.py tree-sitter logic not refactored in.
-- 18 PENDING corpus rows in labels.jsonl skipped; only 12 confident labels used. These are corpus rows, not scanner leads; the README's pending-adjudication figure counts a different population.
-- 18 temporal-split TPs not yet in this corpus.
+- 18 PENDING corpus rows in labels.jsonl skipped; only 12 confident labels used. These are ML-corpus rows, not scanner leads; the README's triage queue counts scanner leads, a different population.
+- Temporal-split labels (13 cleared at v8_3_0, 2 more at v8_4_1, 9 persisting-named, 20 triage) not yet wired into this corpus.
 - Corpus (23 samples) is below the realistic threshold for modeling; dominant FP class unrepresented.
 
 ## 8. Recommended next steps
 - CORPUS INSUFFICIENT FOR MODELING. Do not fit a model.
 - Hand-weighted scorer NOT justified yet: best features fail the recall gate (0.8824 < 1.0).
-- Next: adjudicate the 18 PENDING leads in labels.jsonl to grow the corpus toward ~35-40 and populate the WHERE-pid-scoping FP class, then re-run separability.
+- Next: adjudicate the 18 PENDING rows in labels.jsonl to grow the corpus toward ~35-40 and populate the WHERE-pid-scoping FP class, then re-run separability.
 - Feature-gap weakness: own-record inserts and module-ACL-policy each have one feature; WHERE-pid-scoping has no labeled examples.

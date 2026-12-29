@@ -29,6 +29,10 @@ Pre-split (13 tables) and shipped (60 tables) signatures agree because every for
 family writes a `form_*` table, already covered by the base prefix. Signature breadth is
 not the binding constraint here.
 
+**Scope.** This measures recall on one advisory family's explicit write list (12 forms),
+at form-directory granularity. It is not scanner-wide recall: families the advisory does
+not name, and writes living outside a form's directory, are outside this denominator.
+
 Missed write forms at the pre-fix tag: none. An earlier revision missed one form whose
 write is delegated through a wrapper into a legacy ORM entity; recognising that
 construction structurally closed it, with no lead-set change at the current tag.
