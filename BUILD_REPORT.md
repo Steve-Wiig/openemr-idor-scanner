@@ -56,7 +56,7 @@ Interpretation:
 ## 5. Validation
 - tests/adversarial/run.py: 36/36 PASS
 - tests/test_smoke.py: PASS
-- 18 temporal TPs intact in corpus: NOT CHECKED - the temporal-split TP artifact is not wired into this corpus build. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
+- Temporal-split labels intact in corpus: NOT CHECKED. The temporal harness emits several lists (cleared-at-v8_3_0, cleared-at-v8_4_1, persisting-named, triage) with different evidentiary standards; none are wired into this corpus build. See README validation section. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs must be verified separately after they are added as a label source.
 
 ## 6. Decisions & assumptions
 - Lead line extracted from lead["unguarded"][0][1] (regex method) or lead["chain"][0]["line"] (controller method).
