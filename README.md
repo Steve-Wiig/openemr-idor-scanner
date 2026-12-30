@@ -119,6 +119,12 @@ They guard against regressions; they are not evidence of generalization.
 
 ### Detector limitations (regex-based)
 
+- **SQL assembled by multi-line concatenation.** When a statement is built with
+  successive `.=` appends, WHERE extraction stops at the first statement terminator
+  and the write is reported with an empty WHERE fragment. The lead is still emitted
+  (fail-closed), but the stated reason is imprecise: an unscoped `WHERE id = ?` can be
+  reported as "no WHERE" rather than as an untrusted key.
+
 The ownership gate is regex-based and flow-insensitive by design. Known limitations
 are documented rather than patched:
 
@@ -228,7 +234,7 @@ must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
 
 ## Status
 
-v1.10 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
+v1.11 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
 
 **What the measurement pin means.** "Measured at scanner `<sha>`" records the commit whose
 detector produced the published counts. The fingerprint's dirty check is limited to `src/`,

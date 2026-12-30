@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current state (v1.10): IDOR detection + adversarial hardening
+## Current state (v1.11): IDOR detection + adversarial hardening
 
 Focused and validated. Advisory-derived signatures, a provenance-aware ownership
 gate, and cross-version remediation tracking. Held-out temporal-split validation: 13 strong independent labels (cleared at v8_3_0),

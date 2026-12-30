@@ -1,5 +1,40 @@
 # Changelog
 
+## v1.11 - detection correctness, coverage honesty, packaging
+
+Detector fixes, each locked by paired fixtures and A/B'd across five tags:
+
+- Heredoc-aware argument splitting: an inline `sqlInsert(<<<SQL ... SQL, [binds])`
+  call no longer loses its bind array to commas inside the heredoc body. One false
+  positive removed.
+- `$_COOKIE` / `INPUT_COOKIE` recognised as request sources, closing a latent false
+  negative (a cookie-overwritten session pid read as trusted) and a parameter-gate
+  blind spot (cookie-only endpoints never analysed). No lead change.
+- `_balanced` ignores delimiters inside strings and heredoc bodies. No lead change.
+- Own-record INSERTs whose server-generated id is registered to the session patient
+  via `addForm` are cleared. INSERT-only and statement-scoped, so an unscoped UPDATE
+  in the same file still flags. One false positive removed at three tags.
+
+Coverage honesty:
+
+- Unreadable files are reported in `stats.read_errors` and warned on stderr instead
+  of being silently skipped and indistinguishable from cleared.
+- The advisory fetcher fails closed on a partial or empty corpus (exit 3) unless
+  `--allow-partial`, which writes a `.meta.json` sidecar.
+- Source-version substitution during corpus building is recorded and warned.
+- `is_known` rejects bare-filename suffix patterns.
+- A missing signature config warns loudly instead of silently using base prefixes.
+
+Tests: 44 adversarial fixtures, 16 direct gate unit tests, network-free fetcher
+tests. Six test groups, all CI-enforced.
+
+Packaging: `pyproject.toml` with `openemr-idor-scan` / `openemr-idor-fetch` entry
+points (editable install); CI matrix on Python 3.12 and 3.13.
+
+Docs: threat model, measured runtime, a real lead example, exit-code contract, a
+triage disposition taxonomy, an explicit recall scope limit, and reconciliation of
+the withdrawn validation claims.
+
 ## v1.10 - correctness and evidence
 
 Detector correctness fixes, each reproduced as a failing fixture first:
