@@ -15,13 +15,42 @@ def strip_comments(text):
     text = re.sub(r"//[^\n]*", _blank, text)
     text = re.sub(r"(?m)^[ \t]*#[^\n]*", _blank, text)
     return text
+def _skip_string(s, i):
+    """Index just past a quoted PHP string literal, honouring backslash escapes."""
+    q = s[i]; i += 1; n = len(s)
+    while i < n:
+        if s[i] == "\\": i += 2; continue
+        if s[i] == q: return i + 1
+        i += 1
+    return n
+
+
+def _skip_heredoc(s, i):
+    """If a heredoc/nowdoc starts at i, index just past its body; otherwise i."""
+    m = re.match(r"<<<[ \t]*([\x27\x22]?)(\w+)\1\r?\n", s[i:])
+    if not m: return i
+    body = i + m.end()
+    close = re.search(r"(?m)^[ \t]*" + re.escape(m.group(2)) + r"\b", s[body:])
+    return body + close.end() if close else len(s)
+
+
 def _balanced(text, start, op, cl):
+    """Balanced bracket span, ignoring delimiters inside strings and heredoc bodies."""
     depth = 0
-    for i in range(start, min(len(text), start + 200000)):
-        if text[i] == op: depth += 1
-        elif text[i] == cl:
+    i = start
+    limit = min(len(text), start + 200000)
+    while i < limit:
+        c = text[i]
+        if c in "\x27\x22":
+            i = _skip_string(text, i); continue
+        if text[i:i + 3] == "<<<":
+            j = _skip_heredoc(text, i)
+            if j > i: i = j; continue
+        if c == op: depth += 1
+        elif c == cl:
             depth -= 1
             if depth == 0: return text[start:i + 1], i
+        i += 1
     return None, -1
 def _split_args(s):
     """Split top-level comma-separated args; quoted strings and heredoc/nowdoc
