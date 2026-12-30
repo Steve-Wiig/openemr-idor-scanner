@@ -56,8 +56,25 @@ def scan(target, known):
     out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
     stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
     return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]], "stats": stats}
-SIG_PATH = Path(__file__).resolve().parents[1] / "config" / "advisory_signatures.json"
-SIG = json.loads(SIG_PATH.read_text(encoding="utf-8")) if SIG_PATH.exists() else {"tables": [], "params": []}
+def _find_signature_config():
+    """Locate the shipped signature config across repo and installed layouts."""
+    here = Path(__file__).resolve()
+    for c in (here.parents[1] / "config" / "advisory_signatures.json",
+              here.parent / "config" / "advisory_signatures.json",
+              Path.cwd() / "config" / "advisory_signatures.json"):
+        if c.exists():
+            return c
+    return None
+
+
+SIG_PATH = _find_signature_config()
+if SIG_PATH is None:
+    print("WARNING: shipped signature config not found; only base table prefixes and base "
+          "parameter keys apply. Install editable (pip install -e .) or pass --signatures. "
+          "Lead counts will differ from the published matrix.", file=sys.stderr)
+    SIG = {"tables": [], "params": []}
+else:
+    SIG = json.loads(SIG_PATH.read_text(encoding="utf-8"))
 PREFIXES = PREFIXES + [t for t in SIG["tables"] if t not in PREFIXES]
 _BASE_P = ["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"]
 _ALL_P = sorted(set(_BASE_P + SIG["params"]), key=len, reverse=True)

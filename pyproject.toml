@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openemr-idor-scanner"
+version = "1.10.0"
+description = "Advisory-derived IDOR candidate scanner for OpenEMR cross-patient writes"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["requests>=2.31.0"]
+
+[project.scripts]
+openemr-idor-scan = "scan:main"
+openemr-idor-fetch = "fetch_advisories:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = [
+    "build_corpus",
+    "enumerate_candidates_v3",
+    "fetch_advisories",
+    "idor_controllers",
+    "idor_features",
+    "idor_gates",
+    "scan",
+    "separability",
+    "signatures",
+]
+
+# Install editable: pip install -e .
+# The scanner resolves config/advisory_signatures.json relative to the source tree.
+# A non-editable install places the modules in site-packages where that config is
+# absent; the scanner warns loudly and falls back to base prefixes, which changes
+# lead counts. Editable install is the supported path.
