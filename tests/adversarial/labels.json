@@ -36,5 +36,7 @@
   "class_c_flow/07_safe_session_alias_key.php": "SAFE",
   "class_d_controller/09_vuln_pid_normalisation_not_ownership.php": "VULN",
   "class_e_parsing/04_safe_heredoc_inline_insert.php": "SAFE",
-  "class_e_parsing/05_vuln_heredoc_inline_insert.php": "VULN"
+  "class_e_parsing/05_vuln_heredoc_inline_insert.php": "VULN",
+  "class_c_flow/08_vuln_cookie_overwrites_session_pid.php": "VULN",
+  "class_c_flow/09_vuln_cookie_only_endpoint.php": "VULN"
 }

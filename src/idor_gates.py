@@ -2,7 +2,7 @@
 import re
 Q = r"[\x27\x22]"
 SESSION_RX = re.compile(r"(?:\$_SESSION\[\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\]|->get\(\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\)|PatientSessionUtil::getPid\s*\(\s*\))")
-REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST)\s*,)")
+REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,)")
 GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
 ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
 WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
@@ -123,8 +123,8 @@ def param_rx(keys):
     k = "|".join(keys)
     q = r"[\x27\x22]"
     return re.compile(
-        r"(?:\$_(?:GET|POST|REQUEST)\s*\[\s*" + q + r"(?:" + k + r")" + q
-        + r"|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST)\s*,\s*" + q + r"(?:" + k + r")" + q + r")",
+        r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[\s*" + q + r"(?:" + k + r")" + q
+        + r"|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,\s*" + q + r"(?:" + k + r")" + q + r")",
         re.I)
 
 
@@ -267,7 +267,7 @@ def resolve_include_guard(content, handler_path, target):
     return False
 OBJ_CREATE_RX = re.compile(r"\$(\w+)\s*->\s*(?:createDocument|create|insert|add|save|persist|store)\s*\(")
 OBJ_LOAD_RX = re.compile(r"\$(\w+)\s*->\s*(?:load|find|fetch|getById|loadById|findBy|retrieve)\s*\(")
-NEW_REQ_RX = re.compile(r"\$(\w+)\s*=\s*new\s+\w+\s*\([^)]*\$_(?:GET|POST|REQUEST)")
+NEW_REQ_RX = re.compile(r"\$(\w+)\s*=\s*new\s+\w+\s*\([^)]*\$_(?:GET|POST|REQUEST|COOKIE)")
 def _scoped_key_trusted(binds_expr, n_before, where, trusted):
     if not binds_expr or not where: return False
     m = re.search(r"\b(?:pid|group_id|therapy_group_id|patient_id)\s*=\s*\?", where, re.I)
