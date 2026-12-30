@@ -235,6 +235,8 @@ def analyze(content, prefixes):
         if verb in ("INSERT", "REPLACE"):
             _io = _insert_owner_trusted(tail, binds, _trusted, text, bpos)
             base_ok = sess_bound if _io is None else _io
+            if not base_ok and verb == "INSERT" and _own_insert_session_bound(text, p, tail, _trusted):
+                base_ok = True
         else:
             base_ok = (scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed
         ok = base_ok or guard_here
@@ -326,6 +328,40 @@ def _where_bind_vars(binds_expr, n_before):
     return wv
 
 OWNER_COLS = ("pid", "patient_id", "group_id", "therapy_group_id")
+
+def _own_insert_session_bound(text, p, tail, trusted):
+    """True when an INSERT creates a fresh row (no id/ownership column) whose
+    server-generated id is registered to the session patient via addForm. Such a
+    write cannot overwrite a foreign record: the id is server-created and the
+    patient is session-bound. INSERT only - REPLACE can target an existing row via
+    a unique key, and UPDATE/DELETE are never cleared here."""
+    verb_m = re.match(r"\s*(INSERT|REPLACE|UPDATE|DELETE)", tail, re.I)
+    if not verb_m or verb_m.group(1).upper() != "INSERT":
+        return False
+    cm = re.search(r"INSERT\s+INTO\s+`?\w+`?\s*\(([^)]*)\)", tail, re.I)
+    if not cm:
+        return False
+    cols = [c.strip().strip("`").lower() for c in cm.group(1).split(",")]
+    if "id" in cols or any(c in OWNER_COLS for c in cols):
+        return False
+    rm = re.search(r"\$(\w+)\s*=\s*sqlInsert\s*\(", text[p:])
+    if not rm:
+        return False
+    result_var = rm.group(1)
+    for am in re.finditer(r"addForm\s*\(([^;]*)\)", text[p:]):
+        args = _split_args(am.group(1))
+        if len(args) < 5:
+            continue
+        if result_var not in re.findall(r"\$(\w+)", args[2]):
+            continue
+        pid_arg = args[4]
+        if REQUEST_RX.search(pid_arg):
+            return False
+        pvars = set(re.findall(r"\$(\w+)", pid_arg))
+        if SESSION_RX.search(pid_arg) or (pvars and pvars <= trusted):
+            return True
+    return False
+
 
 def _insert_owner_trusted(tail, binds_expr, trusted, text="", pos=0):
     """Map INSERT/REPLACE column list to bind positions and judge the ownership

@@ -1,0 +1,8 @@
+<?php
+require_once("../../globals.php");
+$formid = $_GET['formid'];
+$pid = $_SESSION['pid'];
+$note = $_POST['note'];
+$query = "INSERT INTO form_clinic_note (history, plan) VALUES (?, ?)";
+$newid = sqlInsert($query, [$note, $note]);
+addForm($encounter, "Clinic Note", $newid, "clinic_note", $pid, $userauthorized);
