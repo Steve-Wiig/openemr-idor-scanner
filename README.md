@@ -82,12 +82,12 @@ To break the circular-evaluation problem, signatures were derived ONLY from advi
 
 The harness produces four lists with different evidentiary standards:
 
-- **13 strong independent labels** (v8_2_0 leads not named in pre-split advisories, cleared by v8_3_0 remediation)
+- **14 strong independent labels** (v8_2_0 leads not named in pre-split advisories, cleared by v8_3_0 remediation)
 - **2 additional at v8_4_1** (cleared later but not at v8_3_0)
-- **9 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
+- **8 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
 - **20 triage queue** (leads not named in post-split advisories, requiring manual/rig adjudication)
 
-These are different quantities. The 13 are confirmed by remediation timing. The 9 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.
+These are different quantities. The 14 are confirmed by remediation timing. The 8 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.
 
 **Per-file adjudication records are not published.** Specific file paths and reproduction steps for unpatched findings are withheld pending upstream remediation. The harness output is saved in `output/harness_runs.local/` (gitignored) for local verification.
 
@@ -98,7 +98,28 @@ Caveats:
 - The criterion selects for true positives by construction: any detector change that suppresses a lead at v8_3_0 creates a TP. This is a selected statistic, not a precision estimate.
 - Wilson intervals are not reported because the denominator is not a random sample and the numerator pools different evidentiary standards.
 
-Reproduce: `python research/validate_temporal.py --split 2026-07-01 --advisories <corpus.json> --schema <tables.txt> --ownership <ownership.tsv> --revisions-dir <checkouts>` (all four inputs are required; none are committed).
+Reproduce from public sources (no private inputs required):
+
+```bash
+python src/fetch_advisories.py --output advisories.json
+git clone https://github.com/openemr/openemr openemr-src
+git -C openemr-src checkout c1b2b8bcbe
+python research/build_inputs.py --checkout openemr-src --schema-out tables.txt --ownership-out ownership.tsv
+python research/validate_temporal.py --advisories advisories.json --schema tables.txt --ownership ownership.tsv --revisions-dir ./revisions --summary-json summary.json
+```
+
+`GITHUB_TOKEN` is needed for the full advisory corpus; an unauthenticated fetch
+fails closed. `c1b2b8bcbe` is the pinned `v8_5_0` commit from the table above.
+`--revisions-dir` must hold one checkout per tag, named `v8_2_0`, `v8_3_0`,
+`v8_4_1`, `v8_5_0`, each at its pinned commit. See `docs/REPRODUCIBILITY.md`
+for the measured equivalence between rebuilt and original inputs.
+
+
+
+These counts moved by one when the own-record INSERT rule landed: a lead that had
+persisted at the patched tag solely because of that false positive is now correctly
+cleared, so it moved from the persisting-candidate list to the remediation-cleared
+list. The harness prints every count above; none is taken from a separate script.
 
 ### Regression suite
 

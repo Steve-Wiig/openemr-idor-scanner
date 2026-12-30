@@ -52,7 +52,11 @@ def main():
     ap.add_argument("--ownership", type=Path, required=True)
     ap.add_argument("--revisions-dir", type=Path, required=True)
     ap.add_argument("--split", default="2026-07-01")
-    ap.add_argument("--tags", nargs="+", default=["v8_2_0","v8_3_0","v8_5_0"])
+    ap.add_argument("--tags", nargs="+", default=["v8_2_0","v8_3_0","v8_4_1","v8_5_0"])
+    ap.add_argument("--summary-json", type=Path, default=None,
+                    help="Write counts as JSON (no paths unless --include-paths)")
+    ap.add_argument("--include-paths", action="store_true",
+                    help="Include file paths in the summary JSON (local use only)")
     a = ap.parse_args()
     raw = json.loads(a.advisories.read_text(encoding="utf-8-sig"))
     items = []
@@ -85,18 +89,49 @@ def main():
             print("%-8s leads=%d" % (tag, len(d["leads"])), flush=True)
     base = a.tags[0]
     if base not in results: print("no base tag results"); return
-    print("\n=== STRONG INDEPENDENT LABELS (in post-X paths, cleared at v8_3_0) ===", flush=True)
+    print("\n=== STRONG INDEPENDENT LABELS (not in pre-X paths, cleared at v8_3_0) ===", flush=True)
     strong = []
     for f in sorted(results[base]):
         if f not in pre_paths and "v8_3_0" in results and f not in results["v8_3_0"]:
             strong.append(f); print("  %-55s postX=%s" % (f, f in post_paths))
     print("strong labels: %d" % len(strong))
+    later = []
+    print("\n=== ADDITIONAL CLEARED AT v8_4_1 (present at v8_3_0, gone at v8_4_1) ===", flush=True)
+    for f in sorted(results[base]):
+        if (f not in pre_paths and "v8_3_0" in results and f in results["v8_3_0"]
+                and "v8_4_1" in results and f not in results["v8_4_1"]):
+            later.append(f); print("  " + f)
+    print("additional cleared at v8_4_1: %d" % len(later))
     print("\n=== WEAK CANDIDATES (in post-X paths, persist at v8_5_0) ===", flush=True)
+    weak = []
     for f in sorted(results[base]):
         if f in post_paths and f not in pre_paths and "v8_5_0" in results and f in results["v8_5_0"]:
-            print("  " + f)
+            weak.append(f); print("  " + f)
+    print("weak candidates: %d" % len(weak))
     print("\n=== TRIAGE QUEUE (leads not in post-X paths; manual/rig adjudication) ===", flush=True)
+    triage = []
     for f, l in sorted(results[base].items()):
-        if f not in post_paths: print("  %-55s method=%s" % (f, l.get("method", "")))
+        if f not in post_paths:
+            triage.append(f); print("  %-55s method=%s" % (f, l.get("method", "")))
+    print("triage queue: %d" % len(triage))
+    if a.summary_json:
+        head = subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,
+                              cwd=str(Path(__file__).resolve().parents[1]))
+        summary = {"scanner_commit": (head.stdout or "").strip(),
+                   "split": a.split, "tags": a.tags,
+                   "advisories": {"pre": len(pre), "post": len(post),
+                                  "dateless": len(items)-len(pre)-len(post)},
+                   "signature_tables": len(sig["tables"]),
+                   "signature_params": len(sig["params"]),
+                   "leads": {t: len(results[t]) for t in results},
+                   "counts": {"strong": len(strong), "additional_v8_4_1": len(later),
+                              "weak": len(weak), "triage": len(triage),
+                              "union": len(set(strong)|set(later)|set(weak)|set(triage))}}
+        if a.include_paths:
+            summary["paths"] = {"strong": strong, "additional_v8_4_1": later,
+                                "weak": weak, "triage": triage}
+        a.summary_json.parent.mkdir(parents=True, exist_ok=True)
+        a.summary_json.write_text(json.dumps(summary, indent=2)+"\n", encoding="utf-8")
+        print("summary -> %s%s" % (a.summary_json, " (WITH PATHS - local only)" if a.include_paths else ""))
 if __name__ == "__main__":
     main()

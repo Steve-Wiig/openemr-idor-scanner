@@ -1,0 +1,79 @@
+# Reproducing the temporal-split validation
+
+The headline validation was previously not reproducible: it required four inputs,
+none committed. The advisory corpus and tag checkouts are public, and the derived
+pair is mechanical.
+
+## The four inputs
+
+| Input | Source | Status |
+|---|---|---|
+| Advisory corpus | GitHub repository security-advisories API | public; `src/fetch_advisories.py` |
+| Tag checkouts | OpenEMR git history at the pinned commits | public; commits listed in the README |
+| Schema table list | `CREATE TABLE` / `ALTER TABLE ... ADD` in the checkout's `.sql` files | derived; `research/build_inputs.py` |
+| Ownership columns | the subset of the harness's `OWNKEY` columns each table declares | derived; same builder |
+
+Neither derived input is curated. `build_inputs.py` imports `OWNKEY` from
+`validate_temporal.py`, so the column vocabulary cannot drift between the builder
+and the harness.
+
+## Measured equivalence
+
+The author's original inputs came from a live install (`SHOW TABLES`), so they are
+a subset of what a full source parse yields: 314 tables versus 361 from the pinned
+commit. That difference does not change the result, because the schema is only
+used to *filter tables mined from advisory text*.
+
+Both input sets were run through the harness on the same corpus and the same four
+tag checkouts. Three comparisons were required to agree, not just the totals:
+
+1. analysis stdout (excluding the output-path echo line) - identical
+2. `--summary-json` counts - identical
+3. `--summary-json --include-paths` per-file label lists - identical
+
+Rebuilt-input hashes (LF, no BOM):
+
+```
+tables.txt     361 lines  sha256 99b575d72365679b97101383c2caa1624c882a1197171bc9a01b7c6dacfbebd8
+ownership.tsv  190 lines  sha256 bd43085a847cd43a068cb6cb9963c6fa037a46fc98bd53cab1e438cf5e2df7b1
+```
+
+The signatures derived from the pre-split corpus are 13 tables / 8 parameters
+under both input sets.
+
+## What the harness prints
+
+`--summary-json` writes counts only, by default:
+
+```json
+{"scanner_commit": "...", "split": "2026-07-01",
+ "advisories": {"pre": 83, "post": 250, "dateless": 12},
+ "signature_tables": 13, "signature_params": 8,
+ "leads": {"v8_2_0": 35, "v8_3_0": 19, "v8_4_1": 17, "v8_5_0": 17},
+ "counts": {"strong": 14, "additional_v8_4_1": 2, "weak": 8, "triage": 20, "union": 32}}
+```
+
+Every count published in the README is printed by this command. Earlier versions
+took one of them from a separate script; that is no longer the case.
+
+These lead counts use **pre-split signatures** (13 tables / 8 params). They are a
+different population from the README's shipped-configuration matrix (60 tables /
+50 params) and the two must not be compared directly.
+
+## What is still not published
+
+Per-file adjudication records. The triage list contains paths for findings that
+are reported but not yet remediated upstream, so `--include-paths` is a local
+option and its output is not committed. Aggregate counts are published; the
+disposition taxonomy is in `docs/TRIAGE.md`.
+
+A blinded adjudication of the full lead set has not been performed. The author
+cannot serve as an independent adjudicator for files whose disposition they
+already determined, so no precision percentage is claimed.
+
+## Checking your run
+
+Compare your `summary.json` against the counts above. If `signature_tables` or
+`signature_params` differ, the advisory corpus differs - most often because an
+unauthenticated fetch returned a partial corpus. The fetcher fails closed on that
+(exit 3) unless `--allow-partial` is passed.
