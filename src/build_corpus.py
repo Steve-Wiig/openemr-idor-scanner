@@ -49,33 +49,54 @@ def _load_seed_leads() -> List[Tuple[str, str, Optional[str], str]]:
 SEED_LEADS: List[Tuple[str, str, Optional[str], str]] = []
 
 
+SOURCE_FALLBACKS = []
+
+
+def _record_source_fallback(rel_path, requested, actual):
+    """Record and announce a source resolved from a different version than asked."""
+    import sys
+    SOURCE_FALLBACKS.append({"file": rel_path, "requested": requested, "used": actual})
+    print("WARNING: source for %s taken from %s (requested %s)"
+          % (rel_path, actual, requested or "any"), file=sys.stderr)
+
+
 def _openemr_source(rel_path: str, version: Optional[str] = None) -> Optional[str]:
-    # OPENEMR_REVISIONS is unset when no local checkouts are configured; the caller
-    # treats an unresolved source as a skip, not as an empty file.
+    """Resolve a file from a local OpenEMR checkout.
+
+    Preference order: the requested version, then DEFAULT_OPENEMR_VERSION, then
+    any available checkout. Every substitution is recorded in SOURCE_FALLBACKS and
+    warned on stderr, so a corpus row built from a different version than requested
+    is visible rather than silent. An unresolved file returns None (a skip), never
+    an empty string.
+    """
     if OPENEMR_REVISIONS is None:
         return None
     order = []
     if version:
         order.append(version)
-    order.append(DEFAULT_OPENEMR_VERSION)
+    if DEFAULT_OPENEMR_VERSION not in order:
+        order.append(DEFAULT_OPENEMR_VERSION)
     for v in order:
         c = OPENEMR_REVISIONS / v / rel_path
         if c.exists():
             try:
-                return c.read_text(encoding="utf-8", errors="replace")
+                text = c.read_text(encoding="utf-8", errors="replace")
             except Exception:
-                pass
+                continue
+            if version and v != version:
+                _record_source_fallback(rel_path, version, v)
+            return text
     if OPENEMR_REVISIONS.exists():
         for vdir in sorted(OPENEMR_REVISIONS.iterdir()):
             c = vdir / rel_path
             if c.exists():
                 try:
-                    return c.read_text(encoding="utf-8", errors="replace")
+                    text = c.read_text(encoding="utf-8", errors="replace")
                 except Exception:
-                    pass
+                    continue
+                _record_source_fallback(rel_path, version, vdir.name)
+                return text
     return None
-
-
 def _repo_source(rel_path: str) -> Optional[str]:
     for base in [REPO_ROOT, REPO_ROOT / "tests"]:
         c = base / rel_path

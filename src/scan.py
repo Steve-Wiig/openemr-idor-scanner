@@ -21,7 +21,17 @@ def verdict(content):
     owned = bool(a["unguarded_writes"])
     return {"reach": True, "param": True, "owned": owned, "detail": a}
 def is_known(rel, known):
-    return rel in known or any(rel.endswith("/" + k) for k in known)
+    """Exact path match, or suffix match against a multi-component corpus path.
+
+    A bare filename is not accepted as a suffix pattern: it would match any
+    directory holding that name. Suffix matching is still ambiguous when two
+    directories share a trailing path; the published advisory corpus stores full
+    repo-relative paths (no bare filenames), so this is a guard rather than a
+    change to current classification.
+    """
+    if rel in known:
+        return True
+    return any("/" in k and rel.endswith("/" + k) for k in known)
 def scan(target, known):
     files = sorted([p for p in target.rglob("*.php") if not (set(p.relative_to(target).parts[:-1]) & SKIP)], key=str)
     idx = C.build_index(target)
