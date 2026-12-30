@@ -12,6 +12,11 @@ Static analysis for Insecure Direct Object Reference (IDOR) patterns in OpenEMR.
 
 - Tracks remediation across version tags without being told where fixes landed
 
+**Who it is for.** A maintainer triaging a release, or a researcher auditing an OpenEMR
+checkout for cross-patient writes. It assumes an authenticated user who can reach the
+endpoint and supply an identifier; it asks whether that identifier can address another
+patient's record. It is write-side only - read-side IDOR is not covered.
+
 ## What it does not do
 
 - **Not a precision claim at scale.** Adjudication so far covers a handful of leads.
@@ -167,9 +172,69 @@ Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the ful
 
 `--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
 
+A full tree is a single pass: **4350 PHP files in 17s** measured on the
+`v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU.
+
+### What a lead looks like
+
+Scanning a one-file synthetic target produces:
+
+```json
+{
+  "schema_version": "1.0",
+  "leads": [
+    {
+      "file": "save.php",
+      "known": false,
+      "method": "regex",
+      "unguarded": [
+        [
+          "form_vitals",
+          4,
+          "inline-call",
+          [
+            "id"
+          ],
+          "id = ?"
+        ]
+      ]
+    }
+  ],
+  "stats": {
+    "files_considered": 1,
+    "files_scanned": 1,
+    "read_errors": []
+  }
+}
+```
+
+`unguarded` entries are write tuples: `[table, line, bind-source, bind-vars, WHERE-fragment]`.
+Here the WHERE key `id` is request-derived, so the write is not owned. `bind-source` is
+`inline-call` (binds in the same call), `var:<name>` (SQL held in a variable), or `none`.
+`stats.read_errors` lists files that could not be read - those were **not** scanned and
+must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
+`docs/TRIAGE.md` for how to work a lead queue.
+
+### Exit codes
+
+| Command | 0 | 2 | 3 |
+|---|---|---|---|
+| `src/scan.py` | scan completed - **leads may still be present**; inspect `leads` | target not found / invalid argument | - |
+| `src/fetch_advisories.py` | complete corpus | request or response error | partial or empty corpus (unless `--allow-partial`) |
+| `tests/run_all.py` | all test groups passed | - | - |
+
+`scan.py` does not use the exit code to signal findings. A CI job that treats exit 0 as
+"no IDORs" is wrong; assert on the `leads` array instead.
+
 ## Status
 
 v1.10 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
+
+**What the measurement pin means.** "Measured at scanner `<sha>`" records the commit whose
+detector produced the published counts. The fingerprint's dirty check is limited to `src/`,
+so a docs- or CI-only commit legitimately leaves the pin at an earlier SHA; any change under
+`src/` requires a remeasure. `research/lead_fingerprint.py --check` verifies the matrix, the
+config hash and the pin, and with `--revisions-dir`/`--advisories` it re-hashes the lead sets.
 
 ## Security
 
