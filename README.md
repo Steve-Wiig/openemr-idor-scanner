@@ -33,7 +33,8 @@ patient's record. It is write-side only - read-side IDOR is not covered.
 
 ```bash
 
-pip install -r requirements.txt
+pip install -e ".[dev]"   # supported: resolves the shipped signature config
+# or: pip install -r requirements.txt   (then run python src/scan.py)
 
 python src/fetch_advisories.py --output advisories.json
 
