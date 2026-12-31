@@ -145,6 +145,11 @@ triage, not confirmed vulnerabilities.
 
 ## Validation
 
+> **What this does not tell you.** The strong labels are selected by remediation
+> timing, which favors true positives by construction. This is not a precision
+> estimate, and the triage queue remains unadjudicated.
+
+
 The derivation of the shipped vocabulary from published advisory text - including
 its flagged exceptions - is mapped entry by entry in `docs/SIGNATURE_PROVENANCE.md`
 and gated in CI.
@@ -249,8 +254,9 @@ list. The harness prints every count above; none is taken from a separate script
 Two pins appear in this repository and they measure different things. The matrix
 above is pinned to the scanner that produced the lead counts. The temporal table in
 `docs/TEMPORAL_LABELS.md` carries its own pin: the scanner at which the harness
-derived the strong-label set. Later scanner changes were verified not to move those
-counts, so that pin is intentionally older rather than stale.
+derived the strong-label set. Later scanner changes were A/B-remeasured with identical lead sets at all five
+pinned tags (`docs/MEASUREMENTS.md` records the runs), so that pin is intentionally
+older rather than stale.
 
 Per-file records for these 14 labels - the write, the guard that cleared it, and
 advisory attribution where one exists - are published in `docs/TEMPORAL_LABELS.md`.
@@ -333,6 +339,13 @@ negatives) that are adjudicated manually and never auto-suppressed.
 - Include resolution does not follow $srcdir-prefixed paths.
 
 - No ML ranking. A similarity phase was measured to add zero recall; a learned ranker needs more confirmed labels than currently exist.
+
+- Authorization-logic flaws are out of scope: a guard that executes but checks
+  the wrong thing (ACL-vs-ownership conflation, parameter-name case or spelling
+  variants that slip past a guard) reads as protection. The provenance model
+  asks where an identifier came from, not whether the guard's logic is sound. A published
+  advisory documents a case-variant bypass in a portal query builder
+  (GHSA-wq2w-mvp4-xrqr); that class is invisible to this scanner.
 
 ## Architecture
 

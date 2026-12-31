@@ -13,7 +13,8 @@ It does not publish file paths, mechanisms, or reproduction steps for unpatched
 findings. Those are withheld until upstream remediation is available.
 
 The one exception is the remediation-cleared set: per-file records for those files
-are published in `docs/TEMPORAL_LABELS.md`, because each was patched upstream. That
+are published in `docs/TEMPORAL_LABELS.md`, because each stopped being flagged after the upstream remediation wave
+(remediation timing, not runtime confirmation). That
 list is gated against a measured pin by `research/check_published_scope.py`, so a
 path outside the cleared set fails CI.
 

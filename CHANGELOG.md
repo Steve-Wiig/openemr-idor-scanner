@@ -2,6 +2,13 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Evidence wording tightened: SECURITY.md and the README now say remediation
+  timing, not 'patched upstream'; the temporal-pin sentence points at the new
+  docs/MEASUREMENTS.md, derived from the fingerprint file's own git history, so
+  the remeasure claim is verifiable from a clone. Validation gains an explicit
+  'what this does not tell you' box; Limitations gains authorization-logic flaws
+  (a guard that executes but checks the wrong thing) as an out-of-scope class.
+
 - Signature provenance: config/signature_provenance.json maps every shipped table
   and parameter to its contributing published advisories, with input hashes; the
   doc states the audit result honestly - 58/60 tables and 49/50 params re-derive
