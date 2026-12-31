@@ -227,6 +227,12 @@ persisted at the patched tag solely because of that false positive is now correc
 cleared, so it moved from the persisting-candidate list to the remediation-cleared
 list. The harness prints every count above; none is taken from a separate script.
 
+Two pins appear in this repository and they measure different things. The matrix
+above is pinned to the scanner that produced the lead counts. The temporal table in
+`docs/TEMPORAL_LABELS.md` carries its own pin: the scanner at which the harness
+derived the strong-label set. Later scanner changes were verified not to move those
+counts, so that pin is intentionally older rather than stale.
+
 Per-file records for these 14 labels - the write, the guard that cleared it, and
 advisory attribution where one exists - are published in `docs/TEMPORAL_LABELS.md`.
 
