@@ -146,22 +146,38 @@ They guard against regressions; they are not evidence of generalization.
   (fail-closed), but the stated reason is imprecise: an unscoped `WHERE id = ?` can be
   reported as "no WHERE" rather than as an untrusted key.
 
-The ownership gate is regex-based and flow-insensitive by design. Known limitations
-are documented rather than patched:
+The ownership gate is regex-based and flow-insensitive by design. The
+following classes are handled (the gate recognises them correctly):
 
-- Session-derived identifiers (PatientSessionUtil::getPid, the session pid superglobal,
-  EncounterSessionUtil::getEncounter) are not always traced to a trusted source, so
-  writes scoped by WHERE pid = ? bound to a session variable can be over-flagged.
-- Server-generated insert ids (sqlInsert results, addForm ids) are treated as
-  potentially tainted write keys even though they are server-created and patient-bound.
-- Module ACL checks (AclMain::aclCheckForm) are not ownership guards; a write may be
-  ACL-gated yet still flagged if no ownership predicate is recognized.
-- Cross-variable aliasing, include-chain guard propagation, conditional guard
-  execution, and dynamic table names require PHP AST / data-flow analysis and are out
-  of scope for the regex gate.
+- Session-derived identifiers from `PatientSessionUtil::getPid`, `$_SESSION['pid']`,
+  and the superglobal session accessors are traced to trusted provenance and
+  do not cause over-flagging of `WHERE pid = ?` bound writes.
+- Server-generated insert ids (`sqlInsert` return values, `addForm` ids) are
+  recognised when the new record is registered to the session patient, so
+  create-then-update flows on the same request's record do not over-flag.
+- Direct copies of session variables (`$p = $pid;` when `$pid` is session-bound)
+  are traced to trusted provenance.
 
-These yield false positives on safe patterns (e.g. session-pid-scoped form writes);
-they are adjudicated manually and never auto-suppressed.
+The following classes are recognised limitations:
+
+- `EncounterSessionUtil::getEncounter` is session-derived but the upstream
+  `set_encounter` setter's patient-ownership validation has not been verified,
+  so encounter-scoped writes are still flagged conservatively.
+- Cross-variable aliasing through a function return value is not traced
+  interprocedurally; only direct copies within the same function are followed.
+- Include-chain guard propagation, conditional guard execution, and dynamic
+  table names require PHP AST / data-flow analysis and are out of scope for
+  the regex gate.
+- Module ACL checks (`AclMain::aclCheckForm`) are not ownership guards; a
+  write may be ACL-gated yet still flagged if no ownership predicate is
+  recognized. This is correct by design: ACL is authorization to the path,
+  not evidence the row belongs to the session patient.
+- Dynamic table names are not recognised as writes at all. This is a
+  detection-direction gap, not only a scope limitation: some writes are
+  never emitted as leads.
+
+These known limitations yield false positives (and, for dynamic tables, false
+negatives) that are adjudicated manually and never auto-suppressed.
 
 - Circular evaluation: the regression suite was tuned against the same corpus used for detection.
 

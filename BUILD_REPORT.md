@@ -29,8 +29,8 @@
 ## 4. Separability findings
 | feature | TP mean | FP mean | direction | score | baseline | verdict |
 |---|---|---|---|---|---|---|
-| f_bind_count | 8.94 | 1.00 | high=TP | 20 | 17 | SEPARATES (recall 0.88) |
-| f_has_acl_check | 0.12 | 0.83 | low=TP | 20 | 17 | SEPARATES (recall 0.88) |
+| f_bind_count | 8.94 | 1.00 | high=TP | 20 | 17 | SEPARATES (recall 0.88) (historical figure from 2026-12-26 build; the pooled 18-TP denominator was later withdrawn - see README validation) |
+| f_has_acl_check | 0.12 | 0.83 | low=TP | 20 | 17 | SEPARATES (recall 0.88) (historical figure from 2026-12-26 build; the pooled 18-TP denominator was later withdrawn - see README validation) |
 | f_insert_no_where | 0.06 | 0.00 | low=TP | 16 | 17 | does not separate |
 | f_verb_insert | 0.06 | 0.00 | low=TP | 16 | 17 | does not separate |
 | f_verb_update | 0.88 | 1.00 | high=TP | 15 | 17 | does not separate |
@@ -48,7 +48,7 @@
 - Recall@18-TP: NOT CHECKED (historical recall-gate denominator; the pooled 18-TP figure was later withdrawn - see README validation) (see section 5). Best-feature corpus recall is 0.8824 (15 of 17 TPs), which FAILS the 1.0 recall gate.
 
 Interpretation:
-- Two features beat baseline, but both fail the recall gate (0.8824 < 1.0). A threshold filter on either would drop 2 real TPs. Only a score-only ranker (annotate, never drop) is defensible.
+- Two features beat baseline, but both fail the recall gate (0.8824 < 1.0 (historical figure from 2026-12-26 build; the pooled 18-TP denominator was later withdrawn - see README validation)). A threshold filter on either would drop 2 real TPs. Only a score-only ranker (annotate, never drop) is defensible.
 - f_has_acl_check is partially circular: the admin-gated and module-acl FP classes are defined by having ACL checks, so this feature partly reconstructs the label.
 - The dominant real-world FP class (WHERE-pid-scoping) has ZERO labeled examples here, so this separability does not reflect the FP distribution the scanner actually faces.
 - f_bind_count is skewed by one outlier TP (max 87 binds); the effective signal is roughly "has >= 2 binds."
@@ -78,6 +78,6 @@ Interpretation:
 
 ## 8. Recommended next steps
 - CORPUS INSUFFICIENT FOR MODELING. Do not fit a model.
-- Hand-weighted scorer NOT justified yet: best features fail the recall gate (0.8824 < 1.0).
+- Hand-weighted scorer NOT justified yet: best features fail the recall gate (0.8824 < 1.0 (historical figure from 2026-12-26 build; the pooled 18-TP denominator was later withdrawn - see README validation)).
 - Next: adjudicate the 18 PENDING rows in labels.jsonl to grow the corpus toward ~35-40 and populate the WHERE-pid-scoping FP class, then re-run separability.
 - Feature-gap weakness: own-record inserts and module-ACL-policy each have one feature; WHERE-pid-scoping has no labeled examples.

@@ -2,6 +2,13 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- Limitations section restructured: three documented false-positive
+  classes (session-derived pids, server-generated insert ids, direct aliasing)
+  are now listed as handled, since the gate recognises them correctly.
+  Remaining limitations are split into scope-only (correct behaviour, out of
+  scope) and detection-direction gaps (writes not recognised at all).
+
+
 - Temporal-validation inputs are rebuildable from public sources
   (`research/build_inputs.py`); the harness prints every published count, and
   rebuilt inputs reproduce the originals on stdout, summary counts and per-file
