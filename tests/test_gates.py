@@ -435,5 +435,49 @@ def test_baseline_gate_exits_one_only_on_new_leads():
     assert baseline_gate_exits_one_only_on_new_leads()
 
 
+@case
+def concatenated_sql_marks_where_truncated():
+    src = ('<?php\n$q = "UPDATE form_vitals SET weight = ?";\n$q .= " WHERE id = ?";\n'
+           '$id = $_GET["id"];\nsqlStatement($q, [1, $id]);\n')
+    u = G.analyze(src, S.PREFIXES)["unguarded_writes"]
+    if len(u) != 1:
+        return False
+    import lead_schema as LS
+    o = LS.write_objects("a/b.php", u)[0]
+    return o["where"] == "" and o["where_truncated"] is True
+
+
+@case
+def plain_sql_is_not_marked_truncated():
+    src = ('<?php\n$id = $_GET["id"];\n'
+           'sqlStatement("UPDATE form_vitals SET weight = ? WHERE id = ?", [1, $id]);\n')
+    u = G.analyze(src, S.PREFIXES)["unguarded_writes"]
+    if len(u) != 1:
+        return False
+    import lead_schema as LS
+    o = LS.write_objects("a/b.php", u)[0]
+    return o["where"].strip() == "id = ?" and o["where_truncated"] is False
+
+
+@case
+def where_truncated_does_not_change_statement_id():
+    import lead_schema as LS
+    a = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE", False)])[0]
+    b = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE", True)])[0]
+    return a["id"] == b["id"] and a["where_truncated"] != b["where_truncated"]
+
+
+def test_concatenated_sql_marks_where_truncated():
+    assert concatenated_sql_marks_where_truncated()
+
+
+def test_plain_sql_is_not_marked_truncated():
+    assert plain_sql_is_not_marked_truncated()
+
+
+def test_where_truncated_does_not_change_statement_id():
+    assert where_truncated_does_not_change_statement_id()
+
+
 if __name__ == "__main__":
     main()

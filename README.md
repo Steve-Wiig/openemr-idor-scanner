@@ -71,7 +71,8 @@ Scanning a one-file synthetic target produces:
           "bind_vars": [
             "id"
           ],
-          "where": "id = ?"
+          "where": "id = ?",
+          "where_truncated": false
         }
       ],
       "lead_id": "44f36f48361679b8"
@@ -251,6 +252,8 @@ They guard against regressions; they are not evidence of generalization.
   and the write is reported with an empty WHERE fragment. The lead is still emitted
   (fail-closed), but the stated reason is imprecise: an unscoped `WHERE id = ?` can be
   reported as "no WHERE" rather than as an untrusted key.
+  Such writes now carry `where_truncated: true`, so an empty fragment is not read
+  as evidence that the write is unscoped.
 
 The ownership gate is regex-based and flow-insensitive by design. The
 following classes are handled (the gate recognises them correctly):

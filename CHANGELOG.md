@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.12.0 tag)
 
+- `where_truncated` on write objects: marks a WHERE fragment known incomplete
+  (SQL assembled with `.=` appends, or extraction capped at 400 chars), so an
+  empty fragment is no longer read as evidence of an unscoped write. Metadata
+  only - not part of the statement ID, and detection is unchanged (per-write
+  A/B across five tags). The 80-char display cut is deliberately not flagged.
+
 - Synthetic temporal mini-corpus: CI now exercises research/validate_temporal.py
   end to end (run_all seven groups, pytest 34). Tag names reuse the harness's
   hardcoded semantic roles; the naming smell is documented in the corpus README.

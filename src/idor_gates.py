@@ -254,6 +254,19 @@ def analyze(content, prefixes):
         where = ""
         if wm:
             where = re.split(r"[;\x27\x22]", tail[wm.end():wm.end() + 400])[0]
+        # The WHERE fragment can be incomplete: SQL assembled with .= appends is
+        # cut at the first statement terminator, and extraction is capped at 400
+        # chars. In those cases an empty fragment is NOT evidence that the write
+        # is unscoped, so the reason is marked unreliable rather than asserted.
+        _where_trunc = False
+        if src.startswith("var:"):
+            if re.search(r"\$" + re.escape(src[4:]) + r"\s*\.=", text):
+                _where_trunc = True
+        _ls = text.rfind("\n", 0, p) + 1
+        if ".=" in text[_ls:p]:
+            _where_trunc = True
+        if wm and len(tail[wm.end():wm.end() + 400]) >= 400:
+            _where_trunc = True
         scoped = bool(re.search(r"\b(?:pid|group_id|therapy_group_id|patient_id)\s*=\s*\?", where, re.I))
         verb = m.group(0).split()[0].upper()
         sess_bound = inline or bool(vs & ((sess | own | set(assign_sess)) - taint))
@@ -307,7 +320,7 @@ def analyze(content, prefixes):
             base_ok = (scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed
         ok = base_ok or guard_here
         ln = text.count(chr(10), 0, p) + 1
-        (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80], verb))
+        (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80], verb, _where_trunc))
     return {"explicit_guard": bool(GUARD_RX.search(text)), "session_vars": sorted(sess),
             "tainted_vars": sorted(taint), "row_vars": sorted(row), "own_vars": sorted(own), "assigned_session_vars": assign_sess,
             "guarded_writes": guarded, "unguarded_writes": unguarded}

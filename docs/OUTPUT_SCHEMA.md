@@ -39,6 +39,7 @@ scanned and must not be read as cleared.
 | `bind_source` | string | `inline-call`, `var:<name>`, or `none` |
 | `bind_vars` | array | variable names in the bind expression |
 | `where` | string | WHERE fragment (truncated at 80 chars; may be empty for concatenated SQL) |
+| `where_truncated` | bool | the WHERE fragment is known incomplete; an empty `where` is then not evidence of an unscoped write |
 
 A lead reports at most 6 unguarded writes per file (a detector-side cap carried
 over unchanged from schema 1.0). It is a reporting cap, not a detection cap: the
@@ -79,3 +80,16 @@ A lead is new when it contributes a statement ID absent from the baseline.
 Controller-lane leads carry no statement IDs and compare on `(file, method)`. Line
 numbers take no part. A schema-1.0 baseline is rejected (exit 2) rather than
 silently mis-compared. With both gates given, `--baseline` decides the exit code.
+
+### WHERE truncation
+
+`where_truncated` is true when the fragment is known incomplete: the SQL variable
+is assembled with `.=` appends (extraction stops at the first statement
+terminator), a `.=` precedes the write on its own line, or extraction hit the
+400-character cap. It exists because "no WHERE" was previously reported for
+concatenated SQL whose real `WHERE id = ?` is unscoped - the lead was correct but
+the stated reason was not.
+
+The 80-character display cut is **not** flagged: it shortens a fragment that was
+extracted correctly and does not make the reason unreliable. The flag takes no
+part in `statement_id`, so baselines are unaffected by it.

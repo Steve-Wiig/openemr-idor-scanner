@@ -10,6 +10,10 @@ order is unchanged. WHERE is the detector's truncated fragment (80 chars); two
 statements differing only beyond that truncation share a base key and are
 separated by the ordinal.
 
+`where_truncated` marks a WHERE fragment that is known incomplete (SQL
+assembled with .= appends, or extraction capped). It is metadata only: it
+takes no part in the statement ID, so identity is unchanged by it.
+
 This module converts; it does not select. Any per-lead cap on the number of
 reported writes is applied by the caller before conversion and is preserved.
 """
@@ -46,6 +50,7 @@ def write_objects(file, writes):
             "bind_source": bind_source,
             "bind_vars": list(bind_vars),
             "where": where,
+            "where_truncated": bool(w[6]) if len(w) > 6 else False,
         })
     return out
 

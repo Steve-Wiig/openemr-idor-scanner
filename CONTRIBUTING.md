@@ -5,7 +5,7 @@
 Two entry points run the same checks:
 
 - `python tests/run_all.py` - the canonical CI gate (seven groups, script mode).
-- `python -m pytest -q` - standard discovery (34 tests: 28 granular gate tests
+- `python -m pytest -q` - standard discovery (37 tests: 31 granular gate tests
   plus script bridges). `pip install -e ".[dev]"` installs pytest.
 
 The bridges run each script-mode suite in a subprocess so there is one source of
