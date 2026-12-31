@@ -37,3 +37,6 @@ docs/KNOWN_LEADS_PROVENANCE.md
 # local-only timestamped backups
 *.bak_*
 tests/adversarial/bak_*/
+
+# tracked CI gate: the check_*.py scratch rule above would otherwise ignore it
+!research/check_published_scope.py

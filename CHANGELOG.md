@@ -2,6 +2,11 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- SECURITY.md now states the published-scope exception (remediation-cleared records
+  only) and research/check_published_scope.py gates the published list against a pin
+  measured from the temporal harness. Wired into CI. The script name needed a
+  .gitignore exception: the check_*.py scratch rule otherwise ignores it.
+
 - Session-encounter conservatism verified rather than assumed: the setter stores
   the supplied value without establishing patient ownership on the non-zero path,
   so refusing to treat a session encounter as an ownership anchor is correct by

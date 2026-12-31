@@ -28,5 +28,7 @@ jobs:
         run: python tests/run_all.py
       - name: Pytest (standard discovery)
         run: python -m pytest -q
+      - name: Published disclosure scope
+        run: python research/check_published_scope.py
       - name: Lead-set fingerprint consistency
         run: python research/lead_fingerprint.py --check

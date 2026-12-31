@@ -1,0 +1,22 @@
+{
+  "source": "research/validate_temporal.py strong set (pre-split signatures)",
+  "measured_at_scanner": "16a1ad0",
+  "count": 14,
+  "paths": [
+    "interface/forms/aftercare_plan/save.php",
+    "interface/forms/clinic_note/view.php",
+    "interface/forms/clinical_instructions/save.php",
+    "interface/forms/dictation/save.php",
+    "interface/forms/misc_billing_options/save.php",
+    "interface/forms/phq9/save.php",
+    "interface/forms/physical_exam/new.php",
+    "interface/forms/prior_auth/save.php",
+    "interface/forms/reviewofs/save.php",
+    "interface/forms/ros/save.php",
+    "interface/forms/sdoh/save.php",
+    "interface/forms/soap/save.php",
+    "interface/forms/transfer_summary/save.php",
+    "interface/forms/treatment_plan/save.php"
+  ],
+  "paths_sha256": "8b97edd827ebabf374d69db19a055b0a25034f59dc2c9a5548436e9c3ad0ada7"
+}
