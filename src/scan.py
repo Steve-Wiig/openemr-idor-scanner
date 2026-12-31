@@ -1,12 +1,14 @@
 """Differential IDOR detector v2: provenance gate + corpus suppression."""
 import argparse, json, re, sys, time
 from pathlib import Path
+from dataclasses import dataclass
+from functools import lru_cache
 import idor_gates as G
 import idor_controllers as C
 from lead_schema import write_objects, lead_id, baseline_new_leads, sarif_report
-PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
+_BASE_PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
 REACH_RX = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
-PARAM_RX = G.param_rx(["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"])
+_BASE_PARAMS = ["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"]
 PATH_RX = re.compile(r"(?:interface|library|portal|src|htdocs|app|modules)/[^\s)`\x27\x22]+\.php")
 SKIP = {"vendor", "node_modules", "tests", ".git"}
 def advisory_paths(advs):
@@ -15,10 +17,12 @@ def advisory_paths(advs):
         for p in PATH_RX.findall(a.get("description") or ""):
             out.add(p.rstrip(".,;:"))
     return out
-def verdict(content):
+def verdict(content, config=None):
+    """config is optional so the documented one-argument form keeps working."""
+    cfg = config if config is not None else _default_config()
     if not REACH_RX.search(content): return {"reach": False}
-    if not PARAM_RX.search(G.strip_comments(content)): return {"reach": True, "param": False}
-    a = G.analyze(content, PREFIXES)
+    if not cfg.param_rx.search(G.strip_comments(content)): return {"reach": True, "param": False}
+    a = G.analyze(content, cfg.prefixes)
     owned = bool(a["unguarded_writes"])
     return {"reach": True, "param": True, "owned": owned, "detail": a}
 def is_known(rel, known):
@@ -33,7 +37,8 @@ def is_known(rel, known):
     if rel in known:
         return True
     return any("/" in k and rel.endswith("/" + k) for k in known)
-def scan(target, known):
+def scan(target, known, config=None):
+    cfg = config if config is not None else _default_config()
     files = sorted([p for p in target.rglob("*.php") if not (set(p.relative_to(target).parts[:-1]) & SKIP)], key=str)
     idx = C.build_index(target)
     print("scanning", len(files), "files", flush=True)
@@ -46,7 +51,7 @@ def scan(target, known):
         except Exception as e:
             read_errors.append({"file": rel, "error": type(e).__name__})
             continue
-        v = verdict(c)
+        v = verdict(c, cfg)
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
             _w = write_objects(rel, v["detail"]["unguarded_writes"][:6])
             leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
@@ -69,19 +74,66 @@ def _find_signature_config():
     return None
 
 
-SIG_PATH = _find_signature_config()
-if SIG_PATH is None:
-    print("WARNING: shipped signature config not found; only base table prefixes and base "
-          "parameter keys apply. Install editable (pip install -e .) or pass --signatures. "
-          "Lead counts will differ from the published matrix.", file=sys.stderr)
-    SIG = {"tables": [], "params": []}
-else:
-    SIG = json.loads(SIG_PATH.read_text(encoding="utf-8"))
-PREFIXES = PREFIXES + [t for t in SIG["tables"] if t not in PREFIXES]
-_BASE_P = ["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"]
-_ALL_P = sorted(set(_BASE_P + SIG["params"]), key=len, reverse=True)
-PARAM_RX = G.param_rx(_ALL_P)
-print("derived targets:", len(PREFIXES), "params:", len(_ALL_P))
+MISSING_CONFIG_WARNING = (
+    "WARNING: shipped signature config not found; only base table prefixes and base "
+    "parameter keys apply. Install editable (pip install -e .) or pass --signatures. "
+    "Lead counts will differ from the published matrix.")
+
+
+@dataclass(frozen=True)
+class Config:
+    """Detection vocabulary. Built by load_config(); never mutated in place."""
+    prefixes: list
+    param_rx: object
+    param_count: int
+    source: object
+    found: bool
+
+
+def load_config(path=None):
+    """Resolve table prefixes and the parameter regex. No printing, no globals.
+
+    path=None resolves the shipped config across repo and installed layouts; an
+    explicit path is used as given. Prefix ordering and regex construction are
+    unchanged, including the length-descending parameter sort in the fallback
+    path where no shipped config is found.
+
+    Note: that sort draws from a set, so alternatives of equal length are ordered
+    by per-process hash seed. The compiled pattern is therefore not byte-stable
+    across runs. This is pre-existing and left untouched here.
+    """
+    if path is not None:
+        import signatures
+        sig = json.loads(Path(path).read_text(encoding="utf-8"))
+        prefixes, param_rx = signatures.build(sig)
+        return Config(prefixes, param_rx,
+                      len(set(_BASE_PARAMS + sig.get("params", []))), Path(path), True)
+    p = _find_signature_config()
+    if p is None:
+        all_p = sorted(set(_BASE_PARAMS), key=len, reverse=True)
+        return Config(list(_BASE_PREFIXES), G.param_rx(all_p), len(all_p), None, False)
+    sig = json.loads(p.read_text(encoding="utf-8"))
+    prefixes = _BASE_PREFIXES + [t for t in sig["tables"] if t not in _BASE_PREFIXES]
+    all_p = sorted(set(_BASE_PARAMS + sig["params"]), key=len, reverse=True)
+    return Config(prefixes, G.param_rx(all_p), len(all_p), p, True)
+
+
+@lru_cache(maxsize=1)
+def _default_config():
+    return load_config()
+
+
+def __getattr__(name):
+    """PREFIXES / PARAM_RX resolve on first access, so importing this module is silent.
+
+    Kept as module attributes because callers read scan.PREFIXES; deleting them
+    would break those callers, and leaving them as the base vocabulary would
+    silently narrow detection.
+    """
+    if name in ("PREFIXES", "PARAM_RX"):
+        cfg = _default_config()
+        return cfg.prefixes if name == "PREFIXES" else cfg.param_rx
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
 def dir_path(p):
     path = Path(p)
@@ -117,11 +169,10 @@ def main():
     ap.add_argument("--fail-on-read-errors", action="store_true",
                     help="Exit 3 if any file could not be read (stats.read_errors nonempty)")
     a = ap.parse_args()
-    if a.signatures:
-        import signatures
-        global PREFIXES, PARAM_RX
-        _sig = json.loads(a.signatures.read_text(encoding="utf-8"))
-        PREFIXES, PARAM_RX = signatures.build(_sig)
+    cfg = load_config(a.signatures)
+    if a.signatures is None and not cfg.found:
+        print(MISSING_CONFIG_WARNING, file=sys.stderr)
+    print("derived targets:", len(cfg.prefixes), "params:", cfg.param_count)
     if not a.target.exists():
         print("ERROR target not found", a.target, file=sys.stderr); sys.exit(2)
     raw = json.loads(a.advisories.read_text(encoding="utf-8-sig"))
@@ -135,7 +186,7 @@ def main():
     if a.known_vulns and a.known_vulns.exists():
         known |= set(json.loads(a.known_vulns.read_text(encoding="utf-8-sig")))
     print("advisories", len(advs), "corpus paths", len(known), flush=True)
-    res = scan(a.target, known)
+    res = scan(a.target, known, cfg)
     new_leads = None
     if a.baseline:
         try:

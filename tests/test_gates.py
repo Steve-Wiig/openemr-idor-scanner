@@ -479,5 +479,30 @@ def test_where_truncated_does_not_change_statement_id():
     assert where_truncated_does_not_change_statement_id()
 
 
+@case
+def import_scan_is_silent():
+    """Importing the scanner must not print or load config eagerly.
+
+    Also checks the lazy module attributes still expose the FULL derived
+    vocabulary: leaving them at the base list would silently narrow detection.
+    """
+    import subprocess, sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run([sys.executable, "-c",
+                        "import sys; sys.path.insert(0, %r); import scan" % str(root / "src")],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or r.stdout or r.stderr:
+        return False
+    cfg = S.load_config()
+    return (list(S.PREFIXES) == list(cfg.prefixes)
+            and S.PARAM_RX.pattern == cfg.param_rx.pattern
+            and len(cfg.prefixes) > 5)
+
+
+def test_import_scan_is_silent():
+    assert import_scan_is_silent()
+
+
 if __name__ == "__main__":
     main()

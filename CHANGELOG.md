@@ -2,6 +2,17 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Import-time side effects removed from the scanner: config loading moves to
+  load_config() returning a frozen Config, threaded explicitly into scan() and
+  verdict(); the global statement is gone. `import scan` is silent and a gate case
+  locks it. PREFIXES/PARAM_RX resolve lazily so existing callers keep the full
+  derived vocabulary; the missing-config warning is emitted by main() only.
+- Recorded while verifying the above: the parameter regex is built from a set
+  sorted by length, so equal-length alternatives are ordered by per-process hash
+  seed and the compiled pattern is not byte-stable across runs. Pre-existing,
+  semantically neutral (verified by matching behaviour across seeds), unchanged
+  here; comparisons of the pattern must pin PYTHONHASHSEED.
+
 - CI hardening: third-party actions pinned to full commit SHAs resolved from the
   upstream tags (version kept as a comment), an explicit adversarial-fixtures step
   so failures are named in the log, and a comment recording why the editable
