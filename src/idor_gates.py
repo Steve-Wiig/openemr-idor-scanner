@@ -218,10 +218,18 @@ def analyze(content, prefixes):
         if not any((t.startswith(x) if x.endswith("_") else t == x) for x in prefixes) or t.endswith("_prefs"): continue
         p = m.start()
         binds, src, bpos = None, "none", p
+        # Innermost enclosing call, not the first in text order: a wrapper such as
+        # QueryUtils::inTransaction(function () { ... }) spans the inner write and
+        # would otherwise supply its own (single) argument as the bind array,
+        # losing the real binds and preventing a guard from attaching to the key.
+        _inner = None
         for s in sites:
             if s["start"] < p < s["end"]:
-                binds = s["args"][1] if len(s["args"]) > 1 else ""
-                src, bpos = "inline-call", s["start"]; break
+                if _inner is None or (s["end"] - s["start"]) < (_inner["end"] - _inner["start"]):
+                    _inner = s
+        if _inner is not None:
+            binds = _inner["args"][1] if len(_inner["args"]) > 1 else ""
+            src, bpos = "inline-call", _inner["start"]
         if binds is None:
             sqlvars = re.findall(r"\$(\w+)\s*=\s*[^;]{0,200}$", text[max(0, p - 300):p])
             if sqlvars:

@@ -2,6 +2,13 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- Innermost enclosing call-site selection for bind extraction: a wrapper such
+  as `QueryUtils::inTransaction(function () { ... })` previously supplied its own
+  single argument as the bind array for an inner write, losing the real binds
+  and preventing an ownership guard from attaching to the write key. Three
+  fixtures (one SAFE, two VULN) lock the behaviour; no lead change across five
+  tags.
+
 - Limitations section restructured: three documented false-positive
   classes (session-derived pids, server-generated insert ids, direct aliasing)
   are now listed as handled, since the gate recognises them correctly.

@@ -54,7 +54,7 @@ Interpretation:
 - f_bind_count is skewed by one outlier TP (max 87 binds); the effective signal is roughly "has >= 2 binds."
 
 ## 5. Validation
-- tests/adversarial/run.py: 47/47 PASS
+- tests/adversarial/run.py: 50/50 PASS
 - tests/test_smoke.py: PASS
 - Temporal-split labels intact in corpus: NOT CHECKED. The temporal harness emits several lists (cleared-at-v8_3_0, cleared-at-v8_4_1, persisting-named, triage) with different evidentiary standards; none are wired into this corpus build. See README validation section. Corpus draws from labels.jsonl (12 labels: 7 TP + 5 FP), flagged adversarial fixtures (VULN -> TP), seed list (0 added), and output/*.json scan artifacts. Recall gate against the 18 temporal TPs (historical recall-gate denominator; the pooled 18-TP figure was later withdrawn - see README validation) must be verified separately after they are added as a label source.
 
