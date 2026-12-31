@@ -2,6 +2,15 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Gates string-awareness, two more sites: _split_args now delegates string
+  skipping to the escape-aware walker (an escaped quote closed a string early
+  and merged the remaining bind args), and _func_spans uses the string/heredoc-
+  aware walker (a string brace truncated body blanking, leaving an uninvoked
+  include-guard definition visible and suppressing a real lead). Paired fixtures
+  for the splitter; two registered regression cases for include resolution
+  (definition must flag, invoked still clears). The _func_spans cap rises
+  20000 -> 200000 with the walker. Fixtures 70.
+
 - Controller lane string-awareness: method bodies and class spans now use the
   proven string/heredoc-aware walker, and handler comment-stripping delegates to
   the fixed gates.strip_comments. A brace inside a string closed bodies/spans

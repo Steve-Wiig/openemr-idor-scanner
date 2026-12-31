@@ -107,3 +107,20 @@ Further instrument lessons, each of which cost an aborted run:
   cleanly instead of dying mid-pipeline.
 - A gate must never `continue` past a missing input. Error instead: a skipped
   assertion still prints PASS.
+- Parse `git status --porcelain` from RAW output: lines are XY+space+path, so
+  slice line[3:] - but never .strip() the whole output first (it eats the leading
+  space of the first ' M' line and shifts the slice). `git diff --name-only`
+  prints plain paths: .strip() those, never [3:].
+- Scope disclosure markers to the artifact's purpose: a name that must not appear
+  in narrative docs (a candidate's table) is legitimate public content in a
+  vocabulary artifact that lists the shipped config. Exempt shipped-vocabulary
+  markers there; keep candidate PATHS blocked everywhere.
+- Probe a helper with the input shape its CALLERS use - enumerate call sites
+  first. A bracketed array is ONE top-level token, so a token-count assertion on
+  it cannot distinguish broken from fixed; the defect lived in bracket-stripped
+  bind contents. Verify red/green at verdict level (the fixture), not only on a
+  hand-picked micro-input.
+- When adding fixtures, bump the README/ROADMAP counts BEFORE running run_all:
+  the fixture-count gate cross-checks live docs against labels.json and will
+  correctly fail while the two are mid-flight out of sync.
+

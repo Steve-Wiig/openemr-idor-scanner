@@ -103,15 +103,14 @@ def _balanced(text, start, op, cl):
     return None, -1
 def _split_args(s):
     """Split top-level comma-separated args; quoted strings and heredoc/nowdoc
-    bodies are single tokens so their internal commas do not split the args."""
-    out, depth, cur, q = [], 0, "", None
+    bodies are single tokens so their internal commas do not split the args.
+    String skipping delegates to _skip_string (escape-aware): the old inline
+    quote toggle closed a string at an escaped quote and left the splitter in a
+    phantom string, merging the remaining args and losing bind variables."""
+    out, depth, cur = [], 0, ""
     i, n = 0, len(s)
     while i < n:
         ch = s[i]
-        if q:
-            cur += ch
-            if ch == q: q = None
-            i += 1; continue
         if s[i:i+3] == "<<<":
             m = re.match(r"<<<[ \t]*(['\x22]?)(\w+)\1\r?\n", s[i:])
             if m:
@@ -120,7 +119,8 @@ def _split_args(s):
                 end = body + close.end() if close else n
                 cur += s[i:end]; i = end; continue
         if ch in "'\x22":
-            q = ch; cur += ch; i += 1; continue
+            j = _skip_string(s, i)
+            cur += s[i:j]; i = j; continue
         if ch in "([{": depth += 1
         elif ch in ")]}": depth -= 1
         if ch == "," and depth == 0:
@@ -335,17 +335,17 @@ def owns(content, prefixes):
     r = analyze(content, prefixes)
     return r["explicit_guard"] or (not r["unguarded_writes"] and bool(r["guarded_writes"]))
 def _func_spans(text):
+    """Function-body spans via the string/heredoc-aware walker. A brace inside
+    a string previously closed the span early, leaving an uninvoked guard
+    definition visible to include-guard resolution (false negative). The
+    walker's cap is 200000 chars, up from the old 20000."""
     spans = []
     for m in re.finditer(r"\bfunction\s+\w+\s*\(", text):
         i = text.find("{", m.end())
         if i < 0: continue
-        d = 0
-        for j in range(i, min(len(text), i + 20000)):
-            if text[j] == "{": d += 1
-            elif text[j] == "}":
-                d -= 1
-                if d == 0:
-                    spans.append((i, j)); break
+        seg, j = _balanced(text, i, "{", "}")
+        if seg:
+            spans.append((i, j))
     return spans
 def _blank_spans(text, spans):
     out = list(text)

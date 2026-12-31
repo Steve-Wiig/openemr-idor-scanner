@@ -66,5 +66,7 @@
   "class_d_controller/12_vuln_class_span_brace_string.php": "VULN",
   "class_d_controller/13_safe_class_span_guarded.php": "SAFE",
   "class_d_controller/14_vuln_url_string_call_chain.php": "VULN",
-  "class_d_controller/15_safe_url_string_guarded.php": "SAFE"
+  "class_d_controller/15_safe_url_string_guarded.php": "SAFE",
+  "class_b_binding/09_safe_escaped_quote_session_scope.php": "SAFE",
+  "class_b_binding/10_vuln_escaped_quote_request_key.php": "VULN"
 }

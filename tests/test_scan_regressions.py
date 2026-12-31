@@ -115,12 +115,67 @@ def case_read_error_gate_exit_code():
     return 1 if (default == 0 and gated == 3 and precedence == 1) else 0
 
 
+
+def case_include_guard_string_brace_definition():
+    """A '}' inside a string in an included file must not truncate body blanking.
+
+    _func_spans counted braces string-blind, so the blanked span ended at the
+    string brace and a guard DEFINITION below it stayed visible - suppressing a
+    real lead (false negative). The guard here is never invoked.
+    """
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "endpoint.php").write_text(
+        "<?php\n"
+        "require_once(\"../../globals.php\");\n"
+        "require_once(\"guardlib.php\");\n"
+        "$id = $_GET[\"pid\"];\n"
+        "sqlStatement(\"UPDATE form_vitals SET weight = ? WHERE id = ?\", [1, $id]);\n",
+        encoding="utf-8")
+    (t / "guardlib.php").write_text(
+        "<?php\n"
+        "function guard_helper($id) {\n"
+        "    $tpl = \"}\";\n"
+        "    EncounterFormAccess::assertFormBelongsToSessionPatient($id);\n"
+        "}\n",
+        encoding="utf-8")
+    return lead_count(t)
+
+
+def case_include_guard_string_brace_invoked():
+    """An INVOKED include guard still clears after string-aware blanking.
+
+    Proves the fix hides definitions without disabling real protection: the
+    guard call sits at the include's top level, after a function whose body
+    contains a string brace.
+    """
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "endpoint.php").write_text(
+        "<?php\n"
+        "require_once(\"../../globals.php\");\n"
+        "require_once(\"guardlib.php\");\n"
+        "$id = $_GET[\"pid\"];\n"
+        "sqlStatement(\"UPDATE form_vitals SET weight = ? WHERE id = ?\", [1, $id]);\n",
+        encoding="utf-8")
+    (t / "guardlib.php").write_text(
+        "<?php\n"
+        "function helper() {\n"
+        "    $tpl = \"}\";\n"
+        "}\n"
+        "EncounterFormAccess::assertFormBelongsToSessionPatient($_GET[\"pid\"]);\n",
+        encoding="utf-8")
+    return 1 if lead_count(t) == 0 else 0
+
+
 def main():
     cases = [
         ("skip-relative-to-target-root", case_vendor_root),
         ("include-guard-definition-not-invocation", case_include_guard_definition),
         ("read-error-reported-not-cleared", case_read_error_reported),
         ("read-error-gate-exit-code", case_read_error_gate_exit_code),
+        ("include-guard-string-brace-definition", case_include_guard_string_brace_definition),
+        ("include-guard-string-brace-invoked", case_include_guard_string_brace_invoked),
     ]
     # A case defined but not registered here would silently never run.
     import re as _rx
