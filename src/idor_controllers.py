@@ -1,6 +1,6 @@
 """Controller-action persist detector for ORM chains."""
 import re
-from idor_gates import param_rx as _mk_param_rx
+from idor_gates import param_rx as _mk_param_rx, _balanced, strip_comments
 Q = r"[\x27\x22]"
 REACH = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
 CLASSDEF = re.compile(r"(?m)^\s*(?:abstract\s+|final\s+)?class\s+(\w+)(?:\s+extends\s+(\w+))?")
@@ -27,31 +27,25 @@ def build_index(base):
             idx.setdefault(m.group(1), (p, m.group(2)))
     return idx
 def _body(text, sig_end):
+    """Method body via the string/heredoc-aware walker. A brace inside a string
+    previously closed the body early and dropped the persist call (false
+    negative). The walker's cap is 200000 chars, up from the old 20000."""
     i = text.find("{", sig_end)
     if i < 0: return ""
-    d = 0
-    for j in range(i, min(len(text), i + 20000)):
-        if text[j] == "{": d += 1
-        elif text[j] == "}":
-            d -= 1
-            if d == 0: return text[i:j + 1]
-    return ""
+    seg, _ = _balanced(text, i, "{", "}")
+    return seg or ""
 def _class_span(text, cls):
-    """Brace span of the named class body, or None."""
+    """Brace span of the named class body, or None. String/heredoc-aware: a
+    brace inside a string previously closed the span early, excluding later
+    methods from resolution (false negative)."""
     for m in CLASSDEF.finditer(text):
         if m.group(1) != cls:
             continue
         i = text.find("{", m.end())
         if i < 0:
             continue
-        d = 0
-        for j in range(i, min(len(text), i + 200000)):
-            if text[j] == "{": d += 1
-            elif text[j] == "}":
-                d -= 1
-                if d == 0:
-                    return (i, j)
-        return None
+        seg, j = _balanced(text, i, "{", "}")
+        return (i, j) if seg else None
     return None
 
 
@@ -72,8 +66,12 @@ def effective(cls, method, idx, depth=0):
 
 def analyze_handler(content, handler, base, idx):
     if not REACH.search(content): return []
-    t = re.sub(r"/\*.*?\*/", " ", content, flags=re.S)
-    t = re.sub(r"//[^\n]*", " ", t)
+    # String-aware comment stripping: the old regexes blanked comment markers
+    # inside strings, so a URL in a string erased the rest of its line -
+    # including the constructor/call chain that feeds resolution (false
+    # negative). Same bug class as the fixed gates.strip_comments, which this
+    # now delegates to instead of keeping a second, string-blind copy.
+    t = strip_comments(content)
     varmap = dict(ASSIGN_NEW.findall(t))
     pairs = [(varmap[m.group(1)], m.group(2)) for m in CALL.finditer(t) if m.group(1) in varmap]
     pairs += DIRECT_NEW.findall(t)

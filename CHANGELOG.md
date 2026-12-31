@@ -2,6 +2,14 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Controller lane string-awareness: method bodies and class spans now use the
+  proven string/heredoc-aware walker, and handler comment-stripping delegates to
+  the fixed gates.strip_comments. A brace inside a string closed bodies/spans
+  early and a URL in a string erased the call chain - three false-negative
+  sources, each locked by paired VULN/SAFE fixtures (62 -> 68). The body cap
+  rises 20000 -> 200000 with the walker. Duplicate-class resolution and index
+  read-failure accounting are confirmed defects handled in follow-up commits.
+
 - Evidence wording tightened: SECURITY.md and the README now say remediation
   timing, not 'patched upstream'; the temporal-pin sentence points at the new
   docs/MEASUREMENTS.md, derived from the fingerprint file's own git history, so

@@ -60,5 +60,11 @@
   "class_e_parsing/24_safe_session_get_is_not_request.php": "SAFE",
   "class_e_parsing/25_safe_split_literal_pid_scope.php": "SAFE",
   "class_e_parsing/26_vuln_split_literal_request_pid.php": "VULN",
-  "class_e_parsing/27_vuln_split_literal_no_pid_predicate.php": "VULN"
+  "class_e_parsing/27_vuln_split_literal_no_pid_predicate.php": "VULN",
+  "class_d_controller/10_vuln_body_brace_in_string.php": "VULN",
+  "class_d_controller/11_safe_body_brace_string_guarded.php": "SAFE",
+  "class_d_controller/12_vuln_class_span_brace_string.php": "VULN",
+  "class_d_controller/13_safe_class_span_guarded.php": "SAFE",
+  "class_d_controller/14_vuln_url_string_call_chain.php": "VULN",
+  "class_d_controller/15_safe_url_string_guarded.php": "SAFE"
 }

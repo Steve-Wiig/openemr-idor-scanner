@@ -263,7 +263,7 @@ advisory attribution where one exists - are published in `docs/TEMPORAL_LABELS.m
 
 ### Regression suite
 
-62 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+68 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
