@@ -8,7 +8,7 @@ FUNC = re.compile(r"function\s+(\w+)\s*\(")
 ASSIGN_NEW = re.compile(r"\$(\w+)\s*=\s*new\s+(\w+)")
 DIRECT_NEW = re.compile(r"\(\s*new\s+(\w+)\s*\)\s*->\s*(\w+)")
 CALL = re.compile(r"\$(\w+)\s*->\s*(\w+)\s*\(")
-REQ_ID = _mk_param_rx(["id","form_id","formid","pid","patient_id"])
+_BASE_REQ_KEYS = ["id","form_id","formid","pid","patient_id"]
 PERSIST = re.compile(r"->\s*(?:persist|save|store|upsert)\s*\(")
 FACTORY = re.compile(r"(?:createModel\s*\(|new\s+\w*Model\b|->\s*(?:load|find|fetch)\s*\()")
 GUARD = re.compile(r"(?:EncounterFormAccess::\s*assertFormBelongsToSessionPatient\s*\(|assertFormBelongsToSessionPatient\s*\(|check_pid\s*\(|validate_pid\s*\()")
@@ -110,6 +110,7 @@ def analyze_handler(content, handler, base, idx):
     # negative). Same bug class as the fixed gates.strip_comments, which this
     # now delegates to instead of keeping a second, string-blind copy.
     t = strip_comments(content)
+    req_id = _req_id()
     varmap = dict(ASSIGN_NEW.findall(t))
     pairs = [(varmap[m.group(1)], m.group(2)) for m in CALL.finditer(t) if m.group(1) in varmap]
     pairs += DIRECT_NEW.findall(t)
@@ -117,17 +118,43 @@ def analyze_handler(content, handler, base, idx):
     for cls, meth in sorted(set(pairs)):
         for eff in effective_all(cls, meth, idx):
             b = eff["body"]
-            if REQ_ID.search(b) and PERSIST.search(b) and (FACTORY.search(b) or _orm_construct(b, idx)) and not GUARD.search(b):
+            if req_id.search(b) and PERSIST.search(b) and (FACTORY.search(b) or _orm_construct(b, idx)) and not GUARD.search(b):
                 out.append({"class": cls, "method": meth, "defined_in": eff["cls"],
                             "file": str(eff["file"].relative_to(base)).replace("\\", "/"), "line": eff["line"]})
     return out
-import json as _json
-from pathlib import Path as _Path
-_SIGP = _Path(__file__).resolve().parents[1] / "config" / "advisory_signatures.json"
-if _SIGP.exists():
-    _sig = _json.loads(_SIGP.read_text(encoding="utf-8"))
-    _rp = sorted(set(["id","form_id","formid","pid","patient_id"] + _sig["params"]), key=len, reverse=True)
-    REQ_ID = _mk_param_rx(_rp)
+from functools import lru_cache as _lru_cache
+
+
+@_lru_cache(maxsize=1)
+def _req_id():
+    """Request-key regex for this lane, derived from the shipped config on first use.
+
+    Resolved through the shared locator, so a non-editable install no longer
+    leaves this lane on its base keys while the SQL lane uses the full config.
+    Vocabulary construction is unchanged: this lane's own base keys, and the
+    length-descending sort applies only when a config was found (the fallback
+    keeps literal order).
+    """
+    import json as _json
+    from pathlib import Path as _Path
+    from idor_gates import find_signature_config
+    keys = list(_BASE_REQ_KEYS)
+    p = find_signature_config(_Path(__file__))
+    if p is not None:
+        _sig = _json.loads(p.read_text(encoding="utf-8"))
+        keys = sorted(set(keys + _sig["params"]), key=len, reverse=True)
+    return _mk_param_rx(keys)
+
+
+def __getattr__(name):
+    """REQ_ID resolves lazily to the DERIVED vocabulary.
+
+    A module-level assignment would shadow this and silently expose the base
+    keys, which is the defect being fixed.
+    """
+    if name == "REQ_ID":
+        return _req_id()
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
 # Legacy OpenEMR form entities are named Form<Name> and extend ORDataObject, which
 # performs the unscoped write. Recognising construction structurally (via the parent

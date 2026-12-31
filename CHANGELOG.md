@@ -2,6 +2,19 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Both detection lanes now resolve the shipped signature config through one shared
+  locator, and the controller lane derives its request-key vocabulary lazily instead
+  of at import. In a non-editable install the controller lane previously stayed on its
+  5 base keys while the SQL lane resolved the full config - a silently narrower lane
+  in the same process, demonstrated with a flat-layout probe. Vocabulary construction
+  is unchanged per lane (own base keys; length-descending sort only when a config was
+  found). Locked by a gate case that probes the installed-like layout. Cases 36,
+  pytest 42.
+- Runtime of the namesake-resolution change measured by the documented method
+  (discarded warm-up, then 5 alternating old/new pairs, medians): old 20.1s, new 20.6s,
+  1.03x at v8_5_0, outputs identical. The single-run A/B figure of 1.39x was noise;
+  per-run spread reached 27.2s/34.0s, which is why one run is not a measurement.
+
 - Controller index reliability: build_index records EVERY same-name class
   definition (sorted, deterministic) and resolution fails closed across them, so a
   guarded namesake can no longer mask an unguarded one; the old first-wins setdefault

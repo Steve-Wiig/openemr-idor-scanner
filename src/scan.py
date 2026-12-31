@@ -72,14 +72,12 @@ def scan(target, known, config=None):
     stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
     return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]], "stats": stats}
 def _find_signature_config():
-    """Locate the shipped signature config across repo and installed layouts."""
-    here = Path(__file__).resolve()
-    for c in (here.parents[1] / "config" / "advisory_signatures.json",
-              here.parent / "config" / "advisory_signatures.json",
-              Path.cwd() / "config" / "advisory_signatures.json"):
-        if c.exists():
-            return c
-    return None
+    """Locate the shipped signature config across repo and installed layouts.
+
+    Delegates to the shared locator so both lanes resolve the same file by the
+    same rules; the search order is unchanged.
+    """
+    return G.find_signature_config(Path(__file__))
 
 
 MISSING_CONFIG_WARNING = (

@@ -616,5 +616,42 @@ def test_index_read_failures_are_recorded():
     assert index_read_failures_are_recorded()
 
 
+@case
+def controller_lane_shares_the_shipped_vocabulary():
+    """Both lanes must resolve the same shipped signature config.
+
+    The controller lane kept its own __file__-relative path with no fallback, so a
+    non-editable install left it on its base keys while scan resolved the full
+    config - a silently narrower lane inside one process. Probed in a flat
+    installed-like layout with no config beside the modules; the exact-stdout
+    comparison also fails if either module prints at import.
+    """
+    import shutil, subprocess, sys, tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        flat = t / "site"
+        flat.mkdir()
+        for p in sorted((root / "src").glob("*.py")):
+            shutil.copyfile(p, flat / p.name)
+        probe = t / "probe.py"
+        probe.write_text(
+            "import sys\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "import scan as S, idor_controllers as C\n"
+            "cfg = S.load_config()\n"
+            "ok = C.REQ_ID.search('$x = $_GET[\"sale_id\"];') is not None\n"
+            "print('%s %s' % (ok, len(cfg.prefixes) > 5))\n",
+            encoding="utf-8")
+        r = subprocess.run([sys.executable, str(probe), str(flat)],
+                           capture_output=True, text=True, cwd=str(root))
+        return r.returncode == 0 and r.stdout.strip() == "True True"
+
+
+def test_controller_lane_shares_the_shipped_vocabulary():
+    assert controller_lane_shares_the_shipped_vocabulary()
+
+
 if __name__ == "__main__":
     main()

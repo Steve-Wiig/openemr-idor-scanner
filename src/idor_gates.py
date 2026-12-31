@@ -524,3 +524,22 @@ def _bind_array_parts(text, expr, pos):
     elif s.lower().startswith("array(") and s.endswith(")"):
         s = s[6:-1]
     return _split_args(s)
+
+
+def find_signature_config(here):
+    """Locate the shipped signature config across repo and installed layouts.
+
+    here is the calling module's __file__, so the search is relative to that
+    module rather than to this one. Shared by both detection lanes: two private
+    copies of this search previously drifted, leaving the controller lane on its
+    base vocabulary in a non-editable install while the SQL lane resolved the
+    full config.
+    """
+    from pathlib import Path
+    here = Path(here).resolve()
+    for c in (here.parents[1] / "config" / "advisory_signatures.json",
+              here.parent / "config" / "advisory_signatures.json",
+              Path.cwd() / "config" / "advisory_signatures.json"):
+        if c.exists():
+            return c
+    return None
