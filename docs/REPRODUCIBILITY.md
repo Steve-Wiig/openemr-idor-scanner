@@ -63,7 +63,9 @@ different population from the README's shipped-configuration matrix (60 tables /
 
 ## What is still not published
 
-Per-file adjudication records. The triage list contains paths for findings that
+Per-file records for the persisting candidates and the triage queue. The 14
+remediation-cleared labels are published in `docs/TEMPORAL_LABELS.md`. The triage
+list contains paths for findings that
 are reported but not yet remediated upstream, so `--include-paths` is a local
 option and its output is not committed. Aggregate counts are published; the
 disposition taxonomy is in `docs/TRIAGE.md`.

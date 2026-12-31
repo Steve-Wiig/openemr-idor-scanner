@@ -2,6 +2,11 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- Per-file records for the 14 remediation-cleared temporal labels published in
+  `docs/TEMPORAL_LABELS.md`: write, guard location, still-clear check, and computed
+  advisory attribution for the three named files. The other eleven are attributed
+  to the v8_3_0 remediation wave by timing, not by advisory naming.
+
 - Request-object identifier support: the parameter gate and taint tracking now
   recognise `->query->`/`->request->` bag accessors (getString/getInt/getBoolean/
   get/all), the idiom OpenEMR is migrating to. `idor_features` imports REQUEST_RX

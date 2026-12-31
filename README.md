@@ -125,6 +125,9 @@ persisted at the patched tag solely because of that false positive is now correc
 cleared, so it moved from the persisting-candidate list to the remediation-cleared
 list. The harness prints every count above; none is taken from a separate script.
 
+Per-file records for these 14 labels - the write, the guard that cleared it, and
+advisory attribution where one exists - are published in `docs/TEMPORAL_LABELS.md`.
+
 ### Regression suite
 
 59 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
