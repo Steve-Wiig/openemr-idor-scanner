@@ -2,6 +2,11 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- CI hardening: third-party actions pinned to full commit SHAs resolved from the
+  upstream tags (version kept as a comment), an explicit adversarial-fixtures step
+  so failures are named in the log, and a comment recording why the editable
+  install must precede any scanning step. Triggers and matrix unchanged.
+
 - `--fail-on-read-errors` exits 3 when `stats.read_errors` is nonempty, so a broken
   checkout cannot pass CI on exit 0. Checked after the lead gates (1/2 win).
   Default behaviour unchanged. Regression case uses a directory named trap.php so
