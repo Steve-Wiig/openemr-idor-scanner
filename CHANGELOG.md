@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (after the v1.12.0 tag)
+## v1.13 - stable statement IDs, CI gates, harness-in-CI (2026-12-31)
 
 - `where_truncated` on write objects: marks a WHERE fragment known incomplete
   (SQL assembled with `.=` appends, or extraction capped at 400 chars), so an empty fragment produced by those causes is marked rather than
