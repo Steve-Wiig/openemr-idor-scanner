@@ -1,0 +1,14 @@
+[
+  {
+    "ghsa_id": "GHSA-0000-0000-0001",
+    "published_at": "2026-06-01T00:00:00Z",
+    "summary": "synthetic pre-split advisory",
+    "description": "Synthetic fixture. Cross-patient write in interface/forms/mini_known/save.php: UPDATE form_minia SET note WHERE id = ? bound to $_GET['id'] without a pid predicate."
+  },
+  {
+    "ghsa_id": "GHSA-0000-0000-0002",
+    "published_at": "2026-08-01T00:00:00Z",
+    "summary": "synthetic post-split advisory",
+    "description": "Synthetic fixture. Cross-patient write in interface/forms/mini_weak/save.php: UPDATE form_minia SET note WHERE id = ? bound to $_GET['id'] without a pid predicate."
+  }
+]

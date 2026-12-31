@@ -27,6 +27,105 @@ patient's record. It is write-side only - read-side IDOR is not covered.
 
 - **Not every endpoint.** The reach gate requires an include of `globals.php`; endpoints that bootstrap differently are not scanned. Files that cannot be read are reported in `stats.read_errors`, never treated as cleared.
 
+## Quick Start
+
+```bash
+
+pip install -r requirements.txt
+
+python src/fetch_advisories.py --output advisories.json
+
+python src/scan.py --target /path/to/openemr --advisories advisories.json --output output/leads.json
+
+```
+
+Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the full advisory corpus; unauthenticated requests are rate-limited and return a partial set.
+
+`--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
+
+A full tree is a single pass: **4350 PHP files in 19s** measured on the
+`v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU. The figure is a warm-cache median of alternating
+runs; the first read of a tree from cold disk took about five minutes on this rig.
+A single timed run is not a reliable comparison - an early cold-vs-warm comparison
+here looked like a 19x speedup and was purely I/O cache state.
+
+### What a lead looks like
+
+Scanning a one-file synthetic target produces:
+
+```json
+{
+  "schema_version": "2.0",
+  "leads": [
+    {
+      "file": "save.php",
+      "known": false,
+      "method": "regex",
+      "unguarded": [
+        {
+          "id": "9ae351e5c3924da5",
+          "table": "form_vitals",
+          "line": 4,
+          "verb": "UPDATE",
+          "bind_source": "inline-call",
+          "bind_vars": [
+            "id"
+          ],
+          "where": "id = ?"
+        }
+      ],
+      "lead_id": "44f36f48361679b8"
+    }
+  ],
+  "stats": {
+    "files_considered": 1,
+    "files_scanned": 1,
+    "read_errors": []
+  }
+}
+```
+
+`unguarded` entries are named write objects (`table`, `line`, `verb`, `bind_source`,
+`bind_vars`, `where`) with a stable `id` derived from file, table, verb and
+normalised WHERE. Line numbers are display-only, so baselines survive line drift.
+Here the WHERE key `id` is request-derived, so the write is not owned. `bind_source` is
+`inline-call` (binds in the same call), `var:<name>` (SQL held in a variable), or `none`.
+`stats.read_errors` lists files that could not be read - those were **not** scanned and
+must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
+`docs/TRIAGE.md` for how to work a lead queue.
+
+### Exit codes
+
+| Command | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| `src/scan.py` | scan completed - **leads may still be present**; inspect `leads` | gate tripped: new leads vs `--baseline`, or any lead with `--fail-on-leads` | target not found / invalid argument | - |
+| `src/fetch_advisories.py` | complete corpus | - | request or response error | partial or empty corpus (unless `--allow-partial`) |
+| `tests/run_all.py` | all test groups passed | - | - | - |
+
+By default `scan.py` does not use the exit code to signal findings; the opt-in gates below do. A CI job that treats exit 0 as
+"no IDORs" is wrong; assert on the `leads` array instead.
+
+### CI gate
+
+Exit 0 means the scan completed, not that the tree is clean. Two opt-in gates make
+it usable in CI without wrapper code:
+
+```bash
+python src/scan.py --target <checkout> --advisories advisories.json \
+    --output leads.json --fail-on-leads          # exit 1 if any lead
+python src/scan.py --target <checkout> --advisories advisories.json \
+    --output leads.json --baseline prior.json    # exit 1 only on NEW leads
+python src/scan.py --target <checkout> --advisories advisories.json \
+    --output leads.json --sarif leads.sarif      # SARIF 2.1.0 for code scanning
+```
+
+`--baseline` compares **statement IDs**, so line-number drift is a no-op; a lead
+that gains a previously unseen write counts as new. The baseline must be schema
+2.0 (a 1.0 file has no verb, so its IDs cannot be recomputed) and is rejected with
+exit 2 otherwise. When both gates are given, `--baseline` wins. SARIF results are
+`level: warning` with the statement ID in `partialFingerprints` - candidates for
+triage, not confirmed vulnerabilities.
+
 ## Validation
 
 ### Remediation tracking (out-of-sample)
@@ -215,105 +314,6 @@ negatives) that are adjudicated manually and never auto-suppressed.
 4. **Ownership gate** - accept the write if the WHERE key is trusted, or a pid predicate is session-bound, or an ownership guard is in scope
 
 The ownership gate models two valid paths: a session-bound pid predicate, and a WHERE keyed by a trusted identifier (e.g. a server-generated id from a record the request just created). Conflating these produces false positives on create-then-update flows.
-
-## Quick Start
-
-```bash
-
-pip install -r requirements.txt
-
-python src/fetch_advisories.py --output advisories.json
-
-python src/scan.py --target /path/to/openemr --advisories advisories.json --output output/leads.json
-
-```
-
-Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the full advisory corpus; unauthenticated requests are rate-limited and return a partial set.
-
-`--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
-
-A full tree is a single pass: **4350 PHP files in 19s** measured on the
-`v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU. The figure is a warm-cache median of alternating
-runs; the first read of a tree from cold disk took about five minutes on this rig.
-A single timed run is not a reliable comparison - an early cold-vs-warm comparison
-here looked like a 19x speedup and was purely I/O cache state.
-
-### What a lead looks like
-
-Scanning a one-file synthetic target produces:
-
-```json
-{
-  "schema_version": "2.0",
-  "leads": [
-    {
-      "file": "save.php",
-      "known": false,
-      "method": "regex",
-      "unguarded": [
-        {
-          "id": "9ae351e5c3924da5",
-          "table": "form_vitals",
-          "line": 4,
-          "verb": "UPDATE",
-          "bind_source": "inline-call",
-          "bind_vars": [
-            "id"
-          ],
-          "where": "id = ?"
-        }
-      ],
-      "lead_id": "44f36f48361679b8"
-    }
-  ],
-  "stats": {
-    "files_considered": 1,
-    "files_scanned": 1,
-    "read_errors": []
-  }
-}
-```
-
-`unguarded` entries are named write objects (`table`, `line`, `verb`, `bind_source`,
-`bind_vars`, `where`) with a stable `id` derived from file, table, verb and
-normalised WHERE. Line numbers are display-only, so baselines survive line drift.
-Here the WHERE key `id` is request-derived, so the write is not owned. `bind_source` is
-`inline-call` (binds in the same call), `var:<name>` (SQL held in a variable), or `none`.
-`stats.read_errors` lists files that could not be read - those were **not** scanned and
-must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
-`docs/TRIAGE.md` for how to work a lead queue.
-
-### Exit codes
-
-| Command | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| `src/scan.py` | scan completed - **leads may still be present**; inspect `leads` | gate tripped: new leads vs `--baseline`, or any lead with `--fail-on-leads` | target not found / invalid argument | - |
-| `src/fetch_advisories.py` | complete corpus | - | request or response error | partial or empty corpus (unless `--allow-partial`) |
-| `tests/run_all.py` | all test groups passed | - | - | - |
-
-By default `scan.py` does not use the exit code to signal findings; the opt-in gates below do. A CI job that treats exit 0 as
-"no IDORs" is wrong; assert on the `leads` array instead.
-
-### CI gate
-
-Exit 0 means the scan completed, not that the tree is clean. Two opt-in gates make
-it usable in CI without wrapper code:
-
-```bash
-python src/scan.py --target <checkout> --advisories advisories.json \
-    --output leads.json --fail-on-leads          # exit 1 if any lead
-python src/scan.py --target <checkout> --advisories advisories.json \
-    --output leads.json --baseline prior.json    # exit 1 only on NEW leads
-python src/scan.py --target <checkout> --advisories advisories.json \
-    --output leads.json --sarif leads.sarif      # SARIF 2.1.0 for code scanning
-```
-
-`--baseline` compares **statement IDs**, so line-number drift is a no-op; a lead
-that gains a previously unseen write counts as new. The baseline must be schema
-2.0 (a 1.0 file has no verb, so its IDs cannot be recomputed) and is rejected with
-exit 2 otherwise. When both gates are given, `--baseline` wins. SARIF results are
-`level: warning` with the statement ID in `partialFingerprints` - candidates for
-triage, not confirmed vulnerabilities.
 
 ## Status
 

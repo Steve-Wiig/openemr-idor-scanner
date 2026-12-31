@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.12.0 tag)
 
+- Synthetic temporal mini-corpus: CI now exercises research/validate_temporal.py
+  end to end (run_all seven groups, pytest 34). Tag names reuse the harness's
+  hardcoded semantic roles; the naming smell is documented in the corpus README.
+- README restructured: install/usage and the lead example now precede the
+  validation section; content preserved (header, line-count and JSON-block checks).
+
 - CI gate: `--fail-on-leads` (exit 1 on any lead) and `--baseline` (exit 1 only on
   NEW leads, compared by statement ID so line drift is a no-op). Default exit 0
   still means only that the scan completed. A schema-1.0 baseline is rejected with
