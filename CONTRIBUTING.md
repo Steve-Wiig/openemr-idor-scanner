@@ -59,3 +59,27 @@ Every `write_text` in a patch/revert helper must pass `newline="\n"` or it write
 CRLF over committed LF and leaves a line-endings-only dirty tree. Parse
 `git status --porcelain` with `line[3:]` on the RAW output (do not `.strip()` it
 first); parse `git diff --name-only` with `.strip()` (plain paths, no XY prefix).
+
+Further rules, each of which cost an aborted run or a wrong published number:
+
+- A revert helper must **unstage as well as restore** (`git reset -q -- <paths>`).
+  Restoring only the worktree leaves `MM` state and the next gated run aborts on a
+  dirty tree. Safe recovery: back up worktree *and* index bytes, confirm
+  worktree == HEAD after CRLF normalisation, then reset those paths.
+- **Name census populations before subtracting.** "flagged writes" and "writes with
+  an empty WHERE" are different sets; subtracting one from the other produced a
+  wrong count twice. Decompose so the parts sum to the whole, and assert that.
+- A disclosure gate on an **existing** file must scan the diff's **added lines**, not
+  the whole file. Whole-file scanning blocks legitimate public history (an advisory
+  ID cited in an earlier release note) and tempts you to weaken the gate.
+- Any script printing model output needs
+  `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`; the Windows console
+  is cp1252 and a UTF-8 character raises mid-script.
+- Invoke long scripts with `python -u` and **verify the log file exists** before
+  walking away - a `Tee-Object` pipe can silently fail to attach. For cold runs the
+  per-scan output files in the temp dir are the reliable progress meter: a first-ever
+  tag read costs ~4 minutes against ~18 seconds warm, so a five-tag old/new A/B run
+  cold takes ~25-30 minutes. Never quote warm-only timings for a cold run.
+- **Citation count is not citation accuracy.** When reviewing an adjudication, extract
+  every `file:line` and check it against the pinned checkout before scoring; count
+  only lines that actually contain a write, a gate, or a request/session read.

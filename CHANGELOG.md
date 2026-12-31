@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- CONTRIBUTING records six more edit-script rules learned the hard way: revert
+  helpers must unstage as well as restore, census populations must be named before
+  subtracting, disclosure gates scan added lines rather than whole files, model
+  output needs a UTF-8 stdout, long runs need -u plus a verified log, and citation
+  count is not citation accuracy.
+
 - Independent-adjudication protocol and one measured attempt recorded in
   docs/ADJUDICATION.md: calibration under a pre-registered scoring rule, a real-code
   pilot, and citation validation that rejected the labels. One author label was
