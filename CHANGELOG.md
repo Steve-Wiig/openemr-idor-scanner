@@ -2,6 +2,11 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- QueryUtils::sqlInsert own-record recognition: the own-record INSERT rule
+  matched only bare `sqlInsert` assignments, so a `QueryUtils::sqlInsert` result
+  read as unowned and over-flagged. Paired fixtures keep a request-pid addForm
+  and an unscoped UPDATE flagged. No lead change across five tags.
+
 - Innermost enclosing call-site selection for bind extraction: a wrapper such
   as `QueryUtils::inTransaction(function () { ... })` previously supplied its own
   single argument as the bind array for an inner write, losing the real binds

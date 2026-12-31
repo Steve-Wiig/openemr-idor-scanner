@@ -48,5 +48,8 @@
   "class_e_parsing/12_safe_commented_out_write_only.php": "SAFE",
   "class_e_parsing/13_safe_guarded_write_inside_wrapper.php": "SAFE",
   "class_e_parsing/14_vuln_unguarded_write_inside_wrapper.php": "VULN",
-  "class_e_parsing/15_vuln_wrapper_guard_covers_other_key.php": "VULN"
+  "class_e_parsing/15_vuln_wrapper_guard_covers_other_key.php": "VULN",
+  "class_e_parsing/16_safe_queryutils_own_insert.php": "SAFE",
+  "class_e_parsing/17_vuln_queryutils_own_insert_request_pid.php": "VULN",
+  "class_e_parsing/18_vuln_queryutils_own_insert_plus_update.php": "VULN"
 }

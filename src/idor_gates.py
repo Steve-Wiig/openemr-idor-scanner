@@ -401,7 +401,7 @@ def _own_insert_session_bound(text, p, tail, trusted):
     cols = [c.strip().strip("`").lower() for c in cm.group(1).split(",")]
     if "id" in cols or any(c in OWNER_COLS for c in cols):
         return False
-    rm = re.search(r"\$(\w+)\s*=\s*sqlInsert\s*\(", text[p:])
+    rm = re.search(r"\$(\w+)\s*=\s*(?:QueryUtils::)?sqlInsert\s*\(", text[p:])
     if not rm:
         return False
     result_var = rm.group(1)

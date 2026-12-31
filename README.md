@@ -123,7 +123,7 @@ list. The harness prints every count above; none is taken from a separate script
 
 ### Regression suite
 
-50 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+53 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
