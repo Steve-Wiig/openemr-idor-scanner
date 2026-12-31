@@ -101,7 +101,11 @@ def check_pins(base):
     pin manufactures confidence, which is worse than having no gate."""
     bad = []
     cfg = REPO / "config" / "advisory_signatures.json"
-    if cfg.exists() and sha(cfg) != base.get("config_sha256"):
+    if not cfg.exists():
+        # Missing config = error, never a skip: a scanner running on fallback
+        # prefixes is not the measured scanner the baseline describes.
+        bad.append("config_sha256: shipped signature config missing (fallback vocabulary is not the measured scanner)")
+    elif sha(cfg) != base.get("config_sha256"):
         bad.append("config_sha256 does not match the shipped signature file")
     text = (REPO / "README.md").read_text(encoding="utf-8")
     m = re.search(r"Measured at scanner `([0-9a-f]{7,})`", text)

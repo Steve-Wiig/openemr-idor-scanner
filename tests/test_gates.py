@@ -551,5 +551,45 @@ def test_fixture_count_gate_fails_on_missing_doc():
     assert fixture_count_gate_fails_on_missing_doc()
 
 
+@case
+def pins_gate_fails_on_missing_config():
+    """A missing shipped config must FAIL check_pins, not skip the hash check.
+
+    Same silent-skip class as the fixture-count fix: absent input weakened the
+    gate while it still printed PASS. Controls call the real function.
+    """
+    import hashlib, sys, tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "research"))
+    import lead_fingerprint as LF
+    cfg_bytes = (root / "config" / "advisory_signatures.json").read_bytes()
+    digest = hashlib.sha256(cfg_bytes.replace(b"\r\n", b"\n")).hexdigest()
+
+    def probe(drop=False, corrupt=False):
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            (t / "config").mkdir()
+            (t / "README.md").write_text("# t\n\nMeasured at scanner `abc1234`\n", encoding="utf-8")
+            if not drop:
+                (t / "config" / "advisory_signatures.json").write_bytes(
+                    cfg_bytes + (b"\n" if corrupt else b""))
+            base = {"scanner_commit": "abc1234", "config_sha256": digest}
+            old = LF.REPO
+            LF.REPO = t
+            try:
+                return LF.check_pins(base)
+            finally:
+                LF.REPO = old
+
+    return (probe() == []
+            and any("config_sha256" in b for b in probe(corrupt=True))
+            and any("config_sha256" in b for b in probe(drop=True)))
+
+
+def test_pins_gate_fails_on_missing_config():
+    assert pins_gate_fails_on_missing_config()
+
+
 if __name__ == "__main__":
     main()

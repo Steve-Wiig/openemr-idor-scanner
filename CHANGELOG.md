@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Gate fix: check_pins() now fails when the shipped signature config is missing
+  instead of skipping the config_sha256 comparison. A scanner on fallback prefixes
+  is not the measured scanner. Locked by a gate case with three controls against
+  the real function (correct passes, mismatch fails, missing fails). This closes
+  the adjacent silent-skip finding recorded with the fixture-count fix.
+
 - Gate fix: check_fixture_count() now errors on a missing gated document instead
   of `continue`. The old skip silently dropped the assertion and still printed
   PASS, so deleting README or ROADMAP (even via git rm) hollowed out the gate
