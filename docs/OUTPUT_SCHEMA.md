@@ -90,6 +90,16 @@ terminator), a `.=` precedes the write on its own line, or extraction hit the
 concatenated SQL whose real `WHERE id = ?` is unscoped - the lead was correct but
 the stated reason was not.
 
+Measured at v8_5_0: 24 of 70 reported writes have an empty WHERE fragment. 6 are
+flagged; 10 are INSERT/REPLACE, which have no WHERE by design; 8 UPDATE/DELETE
+remain unflagged. The annotation is partial, not a closed gap.
+
+Residual causes (structural counts; paths withheld pending upstream remediation):
+- WHERE present but not extracted: 8
+
+An empty `where` without the flag therefore still needs reading. Extending the
+heuristic to those causes is a separate, measured change.
+
 The 80-character display cut is **not** flagged: it shortens a fragment that was
 extracted correctly and does not make the reason unreliable. The flag takes no
 part in `statement_id`, so baselines are unaffected by it.

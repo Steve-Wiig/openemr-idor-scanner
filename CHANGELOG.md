@@ -3,8 +3,10 @@
 ## Unreleased (after the v1.12.0 tag)
 
 - `where_truncated` on write objects: marks a WHERE fragment known incomplete
-  (SQL assembled with `.=` appends, or extraction capped at 400 chars), so an
-  empty fragment is no longer read as evidence of an unscoped write. Metadata
+  (SQL assembled with `.=` appends, or extraction capped at 400 chars), so an empty fragment produced by those causes is marked rather than
+  asserted. Measured at v8_5_0: 24 of 70 reported writes have an empty WHERE fragment. 6 are
+  flagged; 10 are INSERT/REPLACE, which have no WHERE by design; 8 UPDATE/DELETE
+  remain unflagged. The annotation is partial, not a closed gap. Metadata
   only - not part of the statement ID, and detection is unchanged (per-write
   A/B across five tags). The 80-char display cut is deliberately not flagged.
 
