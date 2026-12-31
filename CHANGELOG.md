@@ -2,6 +2,20 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- BUILD_REPORT.md moved to docs/archive/BUILD_REPORT.md with a banner stating it is an internal
+  build log that cannot be reproduced from the public tree. Archived rather than
+  deleted: it records an experiment whose headline result was withdrawn.
+  The fingerprint gate no longer count-asserts against it - a frozen document must
+  not be gated against a growing fixture count. README and ROADMAP already carry
+  equivalent live assertions, verified by negative control, so no coverage is lost.
+- Recorded while doing the above: check_fixture_count() skips a missing document
+  with `continue`, so deleting a gated doc silently removes its assertion and still
+  prints PASS. Left unchanged here (out of scope for this task) and flagged for a
+  separate decision.
+- tests/adversarial_test.py checked: NOT a duplicate of tests/adversarial/run.py.
+  It is the pytest bridge, named *_test.py so run_all's test_*.py glob does not run
+  the suite twice. No change made.
+
 - Import-time side effects removed from the scanner: config loading moves to
   load_config() returning a frozen Config, threaded explicitly into scan() and
   verdict(); the global statement is gone. `import scan` is silent and a gate case

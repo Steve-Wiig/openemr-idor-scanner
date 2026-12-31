@@ -119,9 +119,12 @@ def check_fixture_count():
         return ["labels.json missing"]
     n = len(json.loads(lab.read_text(encoding="utf-8")))
     bad = []
+    # Only live documents are count-gated. BUILD_REPORT.md is archived history
+    # (docs/archive/): its numbers describe a past experiment and must not be
+    # asserted against the current fixture count. README and ROADMAP carry the
+    # live claims, so dropping the archived entry loses no coverage.
     pats = [("README.md", r"(\d+) labeled PHP fixtures"),
-            ("ROADMAP.md", r"(\d+) regression fixtures"),
-            ("BUILD_REPORT.md", r"run\.py: (\d+)/(\d+) PASS")]
+            ("ROADMAP.md", r"(\d+) regression fixtures")]
     for rel, pat in pats:
         p = REPO / rel
         if not p.exists():

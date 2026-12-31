@@ -1,3 +1,16 @@
+> **Archived build log - not reproducible from the public tree.**
+> This is an internal snapshot of the ML-feasibility experiment. It references inputs
+> that are gitignored or absent (`labels.jsonl`, `output/*.json`, local seed lists), so
+> its counts cannot be recomputed from a fresh clone. It is kept rather than deleted
+> because the experiment's headline result was later withdrawn, and that record is
+> worth retaining. For the current adjudication position see `docs/ADJUDICATION.md`;
+> for inputs that *are* reproducible see `docs/REPRODUCIBILITY.md`.
+>
+> Its fixture counts are historical and are NOT gated: the live count assertions in
+> `research/lead_fingerprint.py` read README and ROADMAP only.
+>
+> Nothing here is a current claim about detection or precision.
+
 # BUILD REPORT - ML Foundation
 
 ## 1. What was built
