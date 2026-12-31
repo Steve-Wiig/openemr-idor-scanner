@@ -5,7 +5,7 @@
 Two entry points run the same checks:
 
 - `python tests/run_all.py` - the canonical CI gate (seven groups, script mode).
-- `python -m pytest -q` - standard discovery (38 tests: 32 granular gate tests
+- `python -m pytest -q` - standard discovery (39 tests: 33 granular gate tests
   plus script bridges). `pip install -e ".[dev]"` installs pytest.
 
 The bridges run each script-mode suite in a subprocess so there is one source of
@@ -83,3 +83,27 @@ Further rules, each of which cost an aborted run or a wrong published number:
 - **Citation count is not citation accuracy.** When reviewing an adjudication, extract
   every `file:line` and check it against the pinned checkout before scoring; count
   only lines that actually contain a write, a gate, or a request/session read.
+
+Further instrument lessons, each of which cost an aborted run:
+
+- Use a **checked git helper** for state-changing commands. A helper that returns
+  "" on failure hides errors: a failed `git add` once staged nothing and the run
+  continued on a false premise. Raise on nonzero and print stderr.
+- After `git mv`, the OLD path is gone from the index. A later
+  `git add -- <old> <new> ...` fails the ENTIRE command on the unmatched pathspec.
+  Stage with `git add -A -- <paths>` and check the returncode.
+- Rewriting a file with bytes identical to its blob can still leave `git status`
+  showing ' M' (stat-cache staleness, NOT line endings). Restore with
+  `git checkout -- <paths>`; never hand-write blob bytes to "clean" a file.
+- `git check-ignore -v` exits 0 when ANY pattern matches, including a negation.
+  The authoritative addability test is `git add --dry-run -- <path>`.
+- Comparing compiled regex patterns across processes requires PYTHONHASHSEED
+  pinned: `sorted(set(...), key=len)` orders equal-length items by hash seed.
+  Prove equivalence by matching behaviour over probe strings, not by bytes.
+- Build edit anchors AND verification checks from the PRINTED current text, not
+  from memory. A check for a literal that was never written reads as a false
+  "entry missing" abort.
+- `py_compile` generated scripts before running them, so a syntax slip reports
+  cleanly instead of dying mid-pipeline.
+- A gate must never `continue` past a missing input. Error instead: a skipped
+  assertion still prints PASS.

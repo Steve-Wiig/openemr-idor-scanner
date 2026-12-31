@@ -128,6 +128,11 @@ def check_fixture_count():
     for rel, pat in pats:
         p = REPO / rel
         if not p.exists():
+            # Missing gated document = error, never a silent skip. The old
+            # `continue` dropped the assertion while the gate still printed
+            # PASS, so deleting a doc (even via git rm) hollowed out coverage
+            # invisibly. Unconditional: a committed deletion must fail too.
+            bad.append(rel + ": missing (a gated document must be present)")
             continue
         m = re.search(pat, p.read_text(encoding="utf-8"))
         if not m:

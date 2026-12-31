@@ -504,5 +504,52 @@ def test_import_scan_is_silent():
     assert import_scan_is_silent()
 
 
+@case
+def fixture_count_gate_fails_on_missing_doc():
+    """A gated document missing from the tree must FAIL, not silently skip.
+
+    check_fixture_count() used `continue` on a missing file, so deleting any
+    gated doc removed its assertion while the gate still printed PASS.
+    Controls run against the real function on a controlled temp tree.
+    """
+    import json, shutil, sys, tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "research"))
+    import lead_fingerprint as LF
+    lab = root / "tests" / "adversarial" / "labels.json"
+    n = len(json.loads(lab.read_text(encoding="utf-8")))
+
+    def probe(drop=None, readme_count=None):
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            (t / "tests" / "adversarial").mkdir(parents=True)
+            shutil.copyfile(lab, t / "tests" / "adversarial" / "labels.json")
+            rt = (root / "README.md").read_text(encoding="utf-8")
+            if readme_count is not None:
+                import re as _re
+                rt = _re.sub(r"\d+ labeled PHP fixtures",
+                             "%d labeled PHP fixtures" % readme_count, rt, count=1)
+            (t / "README.md").write_text(rt, encoding="utf-8")
+            shutil.copyfile(root / "ROADMAP.md", t / "ROADMAP.md")
+            if drop:
+                (t / drop).unlink()
+            old = LF.REPO
+            LF.REPO = t
+            try:
+                return LF.check_fixture_count()
+            finally:
+                LF.REPO = old
+
+    return (probe() == []
+            and any("README" in b for b in probe(readme_count=n + 999))
+            and any("README" in b for b in probe(drop="README.md"))
+            and any("ROADMAP" in b for b in probe(drop="ROADMAP.md")))
+
+
+def test_fixture_count_gate_fails_on_missing_doc():
+    assert fixture_count_gate_fails_on_missing_doc()
+
+
 if __name__ == "__main__":
     main()

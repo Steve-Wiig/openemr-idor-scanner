@@ -2,6 +2,20 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Gate fix: check_fixture_count() now errors on a missing gated document instead
+  of `continue`. The old skip silently dropped the assertion and still printed
+  PASS, so deleting README or ROADMAP (even via git rm) hollowed out the gate
+  invisibly. Unconditional missing-is-error, so a committed deletion fails too.
+  Locked by a gate case running four negative controls against the real function
+  on a controlled tree (33 cases, 39 pytest).
+- Recorded, not changed: check_pins() skips the config_sha256 comparison when
+  the shipped config file is absent - the same silent-skip class, flagged for a
+  separate decision.
+- CONTRIBUTING records seven more instrument lessons: checked git calls, the
+  git-mv pathspec trap, stat-stale ' M' files, check-ignore -v negation matches,
+  PYTHONHASHSEED for pattern comparisons, anchors from printed text, py_compile
+  pre-checks, and never skipping a missing gate input.
+
 - BUILD_REPORT.md moved to docs/archive/BUILD_REPORT.md with a banner stating it is an internal
   build log that cannot be reproduced from the public tree. Archived rather than
   deleted: it records an experiment whose headline result was withdrawn.
