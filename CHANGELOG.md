@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- DATED architecture decision for PHP parsing recorded in ROADMAP (decision date
+  2027-01-31, explicit options + adoption criteria + default), replacing the
+  open-ended 'out of scope'. Next-lanes precision list reconciled to the classes
+  now handled. CONTRIBUTING.md and issue templates added (fixture dual-gate rule,
+  re-measure protocol, disclosure gate).
+
 - Per-file records for the 14 remediation-cleared temporal labels published in
   `docs/TEMPORAL_LABELS.md`: write, guard location, still-clear check, and computed
   advisory attribution for the three named files. The other eleven are attributed

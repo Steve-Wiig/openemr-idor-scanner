@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability in OpenEMR
+    url: https://github.com/openemr/openemr/security/advisories/new
+    about: Report OpenEMR vulnerabilities privately to the maintainers, not here.
+  - name: Security policy for this scanner
+    url: https://github.com/Steve-Wiig/openemr-idor-scanner/blob/master/SECURITY.md
+    about: How to report issues in the scanner itself.

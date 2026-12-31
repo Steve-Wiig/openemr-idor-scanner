@@ -45,12 +45,44 @@ Until then, transparent gate-based detection is more honest than a decorative mo
 
 ## Next lanes (post Path B)
 
-- Precision: teach the gate session-derived pid/encounter and server-generated insert
-  ids to clear documented false positives, measured on the live corpus before claiming.
-- AST-only limitations: aliasing, include-chain guards, conditional guards, dynamic
-  tables (require PHP AST; documented, not regex-patched).
-- Disclosure: file the banked cross-patient IDOR advisory.
+- Precision: session-pid tracing, own-record INSERTs (including QueryUtils::sqlInsert),
+  direct-copy aliasing, request-object bag reads, and wrapper bind extraction are
+  handled and fixture-locked. Remaining conservative flags are deliberate:
+  EncounterSessionUtil::getEncounter (the set_encounter setter's patient-ownership
+  validation is unverified), interprocedural aliasing, conditional guards, and
+  include-chain guard propagation.
+- Disclosure: per-file records are published only for the remediation-cleared set
+  (docs/TEMPORAL_LABELS.md). Persisting candidates and the triage queue stay local
+  pending upstream remediation.
 - ML ranking: remains deferred until tens of runtime-confirmed labels exist.
+
+## Architecture decision: PHP parsing (AST assist)
+
+Status: DECISION SCHEDULED, not yet made. Owner: Steve. Decision date: 2027-01-31.
+
+The regex gate is flow-insensitive, and three independent reviewers rank a real PHP
+parser as the top remaining gap. An open-ended "out of scope" reads as unfinished;
+this is a dated decision with explicit options and criteria.
+
+Options:
+- A. AST-assist lane (tree-sitter-php, or nikic/PHP-Parser via subprocess), scoped
+  initially to the two measured failure families: multi-line `.=` SQL assembly and
+  cross-variable aliasing. The regex gate stays the fast first pass; the AST lane
+  re-analyses only its candidates.
+- B. Permanent wontfix for the regex lane; the documented limitations stand and AST
+  work remains a separate research track.
+
+Adoption criteria for A (all must hold on the five pinned tags):
+- removes >=1 confirmed false-positive class OR closes >=1 confirmed false-negative
+  class, each locked by a paired fixture;
+- introduces no new false positives on the adversarial suite;
+- warm-cache alternating-median runtime <=1.5x the regex-only scanner;
+- lead-set delta fully attributed per file before any count is published.
+
+Default if no pilot is run by the decision date: B, recorded here with the date.
+An AST-assist lane would also feed the write-level key_source provenance features
+for the deferred ML ranker, so A is compatible with the ML investment, not a
+replacement for it.
 
 ## How to add a class
 
