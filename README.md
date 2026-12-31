@@ -2,6 +2,15 @@
 
 Static analysis for Insecure Direct Object Reference (IDOR) patterns in OpenEMR.
 
+## Responsible use
+
+This tool is for OpenEMR maintainers and authorised researchers triaging their own
+checkouts. Its output is a list of **candidates**, not verdicts: every lead needs
+human review before it is treated as a vulnerability. Do not run it against systems
+you are not authorised to assess. Suspected OpenEMR vulnerabilities belong in the
+project's private advisory process, not in issues here; see `SECURITY.md` for
+reporting and for what this repository publishes.
+
 ## What it does
 
 - Mines GitHub Security Advisories for recurring vulnerability patterns
