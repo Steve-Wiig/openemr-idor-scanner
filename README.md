@@ -291,7 +291,7 @@ must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
 
 ## Status
 
-v1.11 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
+v1.12 (see CHANGELOG.md). Core scanner runnable; signature derivation reproducible via research/. Held-out validation is minimal - see Validation. Planned vulnerability classes are in ROADMAP.md, each gated on validation before being claimed.
 
 **What the measurement pin means.** "Measured at scanner `<sha>`" records the commit whose
 detector produced the published counts. The fingerprint's dirty check is limited to `src/`,

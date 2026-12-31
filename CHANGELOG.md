@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (after the v1.11.0 tag)
+## v1.12 - parsing correctness, request-object support, reproducible validation (2026-12-31)
 
 - DATED architecture decision for PHP parsing recorded in ROADMAP (decision date
   2027-01-31, explicit options + adoption criteria + default), replacing the
