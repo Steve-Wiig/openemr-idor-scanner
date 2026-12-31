@@ -179,3 +179,53 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# --- pytest discovery: explicit wrappers over the @case functions above ---
+
+def test_param_rx_accepts_all_request_sources():
+    assert param_rx_accepts_all_request_sources()
+
+def test_param_rx_rejects_non_identifier_and_session():
+    assert param_rx_rejects_non_identifier_and_session()
+
+def test_provenance_session_is_trusted():
+    assert provenance_session_is_trusted()
+
+def test_provenance_request_overwrite_de_trusts():
+    assert provenance_request_overwrite_de_trusts()
+
+def test_split_args_heredoc_is_one_token():
+    assert split_args_heredoc_is_one_token()
+
+def test_split_args_respects_quoted_comma():
+    assert split_args_respects_quoted_comma()
+
+def test_balanced_ignores_delimiter_inside_string():
+    assert balanced_ignores_delimiter_inside_string()
+
+def test_analyze_session_scoped_update_is_guarded():
+    assert analyze_session_scoped_update_is_guarded()
+
+def test_analyze_request_keyed_update_is_unguarded():
+    assert analyze_request_keyed_update_is_unguarded()
+
+def test_analyze_own_record_insert_is_cleared():
+    assert analyze_own_record_insert_is_cleared()
+
+def test_analyze_own_insert_plus_unscoped_update_still_flags():
+    assert analyze_own_insert_plus_unscoped_update_still_flags()
+
+def test_is_known_exact_and_multi_component_suffix():
+    assert is_known_exact_and_multi_component_suffix()
+
+def test_is_known_rejects_bare_filename_pattern():
+    assert is_known_rejects_bare_filename_pattern()
+
+def test_source_requested_version_no_fallback():
+    assert source_requested_version_no_fallback()
+
+def test_source_fallback_is_recorded():
+    assert source_fallback_is_recorded()
+
+def test_source_unresolved_returns_none_not_empty():
+    assert source_unresolved_returns_none_not_empty()

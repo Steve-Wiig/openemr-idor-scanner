@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (after the v1.12.0 tag)
+
+- Pytest integration: 16 granular gate tests plus script bridges for the other
+  suites (21 collected tests). tests/run_all.py remains the canonical gate; the
+  adversarial bridge is named *_test.py so pytest discovers it without run_all
+  running the suite twice. CI runs both entry points; a dev extra installs pytest.
+
 ## v1.12 - parsing correctness, request-object support, reproducible validation (2026-12-31)
 
 - DATED architecture decision for PHP parsing recorded in ROADMAP (decision date

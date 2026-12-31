@@ -89,3 +89,16 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_script_suite():
+    """Pytest bridge: run this module's script-mode checks (single source of truth).
+
+    The canonical runner is tests/run_all.py; this wrapper gives pytest discovery
+    without duplicating the check logic.
+    """
+    import subprocess, sys
+    from pathlib import Path
+    r = subprocess.run([sys.executable, str(Path(__file__).resolve())],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]

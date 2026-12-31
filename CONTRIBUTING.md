@@ -1,5 +1,18 @@
 # Contributing
 
+## Running tests
+
+Two entry points run the same checks:
+
+- `python tests/run_all.py` - the canonical CI gate (six groups, script mode).
+- `python -m pytest -q` - standard discovery (21 tests: 16 granular gate tests
+  plus script bridges). `pip install -e ".[dev]"` installs pytest.
+
+The bridges run each script-mode suite in a subprocess so there is one source of
+truth for the checks. Coverage reporting is deliberately not claimed: subprocess
+suites are invisible to coverage without subprocess hooks, so a coverage number
+would only measure the in-process gate tests.
+
 ## Adding an adversarial fixture
 
 A fixture must satisfy BOTH gates or it reads as SAFE without ever reaching write

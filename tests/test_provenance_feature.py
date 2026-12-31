@@ -151,9 +151,15 @@ except Exception as e:
     print(f"SKIP real OpenEMR checks: {e}")
 
 
-print()
-if FAILURES:
-    print("FAILURES:", FAILURES)
-    sys.exit(1)
+def test_provenance_checks():
+    """Pytest entry point: the module-level checks above populate FAILURES."""
+    assert not FAILURES, "failed checks: " + ", ".join(FAILURES)
 
-print("ALL PROVENANCE TESTS PASSED")
+
+if __name__ == "__main__":
+    print()
+    if FAILURES:
+        print("FAILURES:", FAILURES)
+        sys.exit(1)
+
+    print("ALL PROVENANCE TESTS PASSED")

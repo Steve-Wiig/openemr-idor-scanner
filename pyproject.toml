@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["requests>=2.31.0"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
 [project.scripts]
 openemr-idor-scan = "scan:main"
 openemr-idor-fetch = "fetch_advisories:main"
@@ -33,3 +36,6 @@ py-modules = [
 # A non-editable install places the modules in site-packages where that config is
 # absent; the scanner warns loudly and falls back to base prefixes, which changes
 # lead counts. Editable install is the supported path.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
