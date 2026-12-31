@@ -40,3 +40,4 @@ tests/adversarial/bak_*/
 
 # tracked CI gate: the check_*.py scratch rule above would otherwise ignore it
 !research/check_published_scope.py
+!research/check_signature_provenance.py

@@ -145,6 +145,11 @@ triage, not confirmed vulnerabilities.
 
 ## Validation
 
+The derivation of the shipped vocabulary from published advisory text - including
+its flagged exceptions - is mapped entry by entry in `docs/SIGNATURE_PROVENANCE.md`
+and gated in CI.
+
+
 ### Remediation tracking (out-of-sample)
 
 Signatures are derived from **published** advisory text only. Lead counts depend on the

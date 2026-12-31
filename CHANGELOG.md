@@ -2,6 +2,16 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Signature provenance: config/signature_provenance.json maps every shipped table
+  and parameter to its contributing published advisories, with input hashes; the
+  doc states the audit result honestly - 58/60 tables and 49/50 params re-derive
+  mechanically, 3 entries are flagged as non-public provenance at this snapshot
+  (owner decision pending), and 3 derivable tables remain excluded by the earlier
+  disclosure scrub (restoration is a measured change; names kept local).
+  research/check_signature_provenance.py gates config/pin/doc consistency in CI
+  and re-derivation deltas locally. Tick-only (mention, not write) attestation is
+  labeled per entry. Base vocabulary is recorded as non-advisory.
+
 - Gate fix: check_pins() now fails when the shipped signature config is missing
   instead of skipping the config_sha256 comparison. A scanner on fallback prefixes
   is not the measured scanner. Locked by a gate case with three controls against

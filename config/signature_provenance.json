@@ -1,0 +1,969 @@
+{
+  "schema_version": "1.0",
+  "measured_at_scanner": "b9875aa",
+  "pipeline": "validate_temporal.mine -> refine -> final; published_at guard; constants verified equal to the standalone research/*_signatures.py scripts",
+  "corpus_sha256": "f596e2b7dfaf99d4029a5d9d3c08510c174b7599d1ac7ed3c6e8446c847a3faf",
+  "published_count": 333,
+  "published_ids_sha256": "2de178c495e51b55f754ebeba921d84d2574268ed81df011167082d00318adcf",
+  "schema_sha256": "2b3bb8c60d3a9389d8ba91679590087af44bc573e8097ba7e704118624631190",
+  "ownership_sha256": "27ea04928d1b196e24254be47864142dbffabbe4cbac2dbcc22594a75784635a",
+  "base": {
+    "prefixes": [
+      "form_",
+      "therapy_groups_",
+      "patient_data",
+      "insurance_data",
+      "employer_data"
+    ],
+    "params": [
+      "id",
+      "form_id",
+      "formid",
+      "pid",
+      "patient_id",
+      "encounter",
+      "group_id",
+      "invoice_id",
+      "noteid",
+      "trans_id"
+    ]
+  },
+  "entries": {
+    "tables": {
+      "amc_misc_data": {
+        "advisories": [
+          "GHSA-r2qw-47qj-8xjm"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "api_log": {
+        "advisories": [
+          "GHSA-mmpx-wj9w-pxqw"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "ar_activity": {
+        "advisories": [
+          "GHSA-525m-fch5-vqqm"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "ar_session": {
+        "advisories": [
+          "GHSA-525m-fch5-vqqm"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "audit_master": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-pc2q-9pcw-v899",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "billing": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-525m-fch5-vqqm",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-9m8p-w635-2g6w",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-j467-662w-jwvj",
+          "GHSA-r65f-fxf6-4fwr",
+          "GHSA-v7qh-q4xq-28v3",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "ccda": {
+        "advisories": [
+          "GHSA-r79c-4hf6-fgp3"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "clinical_plans": {
+        "advisories": [
+          "GHSA-752v-x6m4-6cf8",
+          "GHSA-r2qw-47qj-8xjm"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "clinical_rules": {
+        "advisories": [
+          "GHSA-752v-x6m4-6cf8",
+          "GHSA-r2qw-47qj-8xjm"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "clinical_rules_log": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "direct_message_log": {
+        "advisories": [
+          "GHSA-vf9m-wg38-vcc2"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "documents": {
+        "advisories": [
+          "GHSA-7h7v-29jv-527v",
+          "GHSA-89j2-7cg2-mm93",
+          "GHSA-fp98-qfh5-xjhc",
+          "GHSA-rm4j-gxwp-qh48",
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "drug_sales": {
+        "advisories": [
+          "GHSA-hp8p-h8g8-xmg3",
+          "GHSA-pvvj-mv7h-7847"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "employer_data": {
+        "advisories": [
+          "GHSA-cwpg-qv34-gx8x"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "extended_log": {
+        "advisories": [
+          "GHSA-2vmh-4qqj-x6wr"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_clinical_notes": {
+        "advisories": [
+          "GHSA-rm4j-gxwp-qh48"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_encounter": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-525m-fch5-vqqm",
+          "GHSA-55gc-5wj7-xxp7",
+          "GHSA-6h9j-m5w9-8938",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-89qg-jh6j-j748",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-j4mm-wg7q-v57q",
+          "GHSA-v58f-jcq4-pc4w",
+          "GHSA-vr7f-7c3w-49g7",
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "form_eye_acuity": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_antseg": {
+        "advisories": [
+          "GHSA-5c4j-hvj6-pff6",
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "form_eye_base": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_biometrics": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_external": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_hpi": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_locking": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_mag_impplan": {
+        "advisories": [
+          "GHSA-9fj3-9cr2-24p8"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "form_eye_mag_orders": {
+        "advisories": [
+          "GHSA-jwvx-828p-m5hq",
+          "GHSA-rgv4-6mf9-hxwx"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "form_eye_neuro": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_postseg": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_refraction": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_ros": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_eye_vitals": {
+        "advisories": [
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_history_sdoh_health_concerns": {
+        "advisories": [
+          "GHSA-chp5-67xc-rmq9"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_observation": {
+        "advisories": [
+          "GHSA-qv6p-57wj-w55p"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "form_soap": {
+        "advisories": [
+          "GHSA-jf26-6rhx-xw6m"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "form_vitals": {
+        "advisories": [
+          "GHSA-h9rv-wxcp-x85f"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "history_data": {
+        "advisories": [
+          "GHSA-cwpg-qv34-gx8x",
+          "GHSA-fq58-jp5g-x44q"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "insurance_data": {
+        "advisories": [
+          "GHSA-3h5w-672p-v4m9",
+          "GHSA-6h9j-m5w9-8938",
+          "GHSA-9cgf-m88m-9cvx",
+          "GHSA-cc2r-7x7q-39rh",
+          "GHSA-cwpg-qv34-gx8x",
+          "GHSA-vvj8-xpx8-p293"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "issue_encounter": {
+        "advisories": [
+          "GHSA-52fh-mqq2-wmh9"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "lbt_data": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "lists": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-52fh-mqq2-wmh9",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-gfg2-5jpr-hh83",
+          "GHSA-jm99-5fq6-c648",
+          "GHSA-r79c-4hf6-fgp3",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "lists_touch": {
+        "advisories": [
+          "GHSA-924r-c6jp-67px"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "notes": {
+        "advisories": [
+          "GHSA-m4cw-vx96-p6fj"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "notification_log": {
+        "advisories": [
+          "GHSA-r973-h5cq-35rc"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "onetime_auth": {
+        "advisories": [
+          "GHSA-xg3m-9pfq-c8r6"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "onsite_documents": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-4r76-rq83-hgpg",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-7wm8-wp6x-fm3v",
+          "GHSA-c5g6-7gx3-hvcw",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-ghmx-67c8-pwp9",
+          "GHSA-hfpq-j3fj-cpmv",
+          "GHSA-hx8r-g8gw-6g2j",
+          "GHSA-v688-m84c-5h4v",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "onsite_portal_activity": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-44c4-g6fr-2249",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-7wm8-wp6x-fm3v",
+          "GHSA-9f97-gqgj-wr6g",
+          "GHSA-c9wg-vrr9-65wj",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-ghmx-67c8-pwp9",
+          "GHSA-hf37-5rp9-j27j",
+          "GHSA-mxvw-w7vv-9xm3",
+          "GHSA-rw79-jfg7-fgpm",
+          "GHSA-vr7f-7c3w-49g7",
+          "GHSA-vvj8-xpx8-p293",
+          "GHSA-x8rm-m66w-qhh5"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "onsite_signatures": {
+        "advisories": [
+          "GHSA-w9w5-7x6h-657q",
+          "GHSA-xc8x-mfh8-9xvh"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "patient_access_onsite": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-525m-fch5-vqqm",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-83hq-c876-fcwf",
+          "GHSA-cp37-pmfx-5mhm",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-rrw3-g25h-x68h",
+          "GHSA-v688-m84c-5h4v",
+          "GHSA-vr7f-7c3w-49g7",
+          "GHSA-wpc4-35pm-9hj7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "patient_data": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-3h5w-672p-v4m9",
+          "GHSA-3m69-cj9h-7gxw",
+          "GHSA-4269-grc6-qr62",
+          "GHSA-4gh4-q39r-45wf",
+          "GHSA-4rrm-qvr2-75cq",
+          "GHSA-525m-fch5-vqqm",
+          "GHSA-5xf2-3h9x-f4m6",
+          "GHSA-66j9-ffq4-h222",
+          "GHSA-68fr-xm3v-p4vw",
+          "GHSA-6ggm-rpxc-88q7",
+          "GHSA-6h9j-m5w9-8938",
+          "GHSA-6xh3-fmm5-jjp4",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-74j7-7q95-rvxg",
+          "GHSA-79g8-hm7q-xrh4",
+          "GHSA-86hf-j825-r56h",
+          "GHSA-9cgf-m88m-9cvx",
+          "GHSA-9f97-gqgj-wr6g",
+          "GHSA-cc2r-7x7q-39rh",
+          "GHSA-cg8c-2v5q-29g7",
+          "GHSA-cw3f-mhw8-44jp",
+          "GHSA-cwpg-qv34-gx8x",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-g7m7-pc2p-7h7q",
+          "GHSA-h25h-9gw8-7jpj",
+          "GHSA-jm99-5fq6-c648",
+          "GHSA-jv72-x5w2-pw3w",
+          "GHSA-jwvx-828p-m5hq",
+          "GHSA-m4x3-8pgv-3rx7",
+          "GHSA-p989-5pwh-j34p",
+          "GHSA-pc2q-9pcw-v899",
+          "GHSA-r52j-mq9p-mh85",
+          "GHSA-r79c-4hf6-fgp3",
+          "GHSA-rrw3-g25h-x68h",
+          "GHSA-v688-m84c-5h4v",
+          "GHSA-v9v7-xq22-gj7x",
+          "GHSA-vr7f-7c3w-49g7",
+          "GHSA-vvj8-xpx8-p293",
+          "GHSA-wh28-4qcg-5hcc",
+          "GHSA-xhfm-5pwg-3cxv",
+          "GHSA-xwjf-6q28-9vj7"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "patient_reminders": {
+        "advisories": [
+          "GHSA-6h9j-m5w9-8938",
+          "GHSA-r2qw-47qj-8xjm"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "patient_tracker": {
+        "advisories": [
+          "GHSA-2984-qxv9-6r62"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "pnotes": {
+        "advisories": [
+          "GHSA-j467-662w-jwvj",
+          "GHSA-jm78-x5p7-52qh"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "prescriptions": {
+        "advisories": [
+          "GHSA-pvvj-mv7h-7847",
+          "GHSA-qrc2-5wvq-f68q",
+          "GHSA-r79c-4hf6-fgp3"
+        ],
+        "lanes": [
+          "write"
+        ]
+      },
+      "pro_assessments": {
+        "advisories": [
+          "GHSA-p989-5pwh-j34p"
+        ],
+        "lanes": [
+          "tick"
+        ]
+      },
+      "procedure_order": {
+        "advisories": [
+          "GHSA-3vvq-pfq6-pw98",
+          "GHSA-3xjm-656g-cfj5",
+          "GHSA-jpm9-jf96-4mgw",
+          "GHSA-q5c6-96vf-rx9v"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "questionnaire_response": {
+        "advisories": [
+          "GHSA-5xf2-3h9x-f4m6",
+          "GHSA-fmmr-p679-97fq"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "rule_patient_data": {
+        "advisories": [
+          "GHSA-xqq3-59h5-xhmr"
+        ],
+        "lanes": [
+          "tick",
+          "write"
+        ]
+      },
+      "transactions": {
+        "advisories": [
+          "GHSA-32cq-gh7x-jpqw",
+          "GHSA-73pj-6355-4j4q",
+          "GHSA-ff55-qvf9-2fgm",
+          "GHSA-j467-662w-jwvj",
+          "GHSA-vr7f-7c3w-49g7"
+        ],
+        "lanes": [
+          "write"
+        ]
+      }
+    },
+    "params": {
+      "PatientID": {
+        "advisories": [
+          "GHSA-6h9j-m5w9-8938"
+        ]
+      },
+      "amendment_id": {
+        "advisories": [
+          "GHSA-m3h6-qq4x-f2r5"
+        ]
+      },
+      "assessmentOID": {
+        "advisories": [
+          "GHSA-p989-5pwh-j34p"
+        ]
+      },
+      "catid": {
+        "advisories": [
+          "GHSA-hfc4-h46c-6rm5"
+        ]
+      },
+      "cpid": {
+        "advisories": [
+          "GHSA-7wm8-wp6x-fm3v",
+          "GHSA-hfc4-h46c-6rm5"
+        ]
+      },
+      "db_id": {
+        "advisories": [
+          "GHSA-ppg9-2f9f-chc4"
+        ]
+      },
+      "delete_id": {
+        "advisories": [
+          "GHSA-7wm8-wp6x-fm3v",
+          "GHSA-ghmx-67c8-pwp9"
+        ]
+      },
+      "deletelid": {
+        "advisories": [
+          "GHSA-2vmh-4qqj-x6wr"
+        ]
+      },
+      "docUpdateId": {
+        "advisories": [
+          "GHSA-8gj5-r8vm-mghq"
+        ]
+      },
+      "doc_id": {
+        "advisories": [
+          "GHSA-3vxh-7hh5-vhhm",
+          "GHSA-7h7v-29jv-527v"
+        ]
+      },
+      "docid": {
+        "advisories": [
+          "GHSA-5293-8q47-cf44",
+          "GHSA-hfc4-h46c-6rm5",
+          "GHSA-rmmr-8498-463g"
+        ]
+      },
+      "document_id": {
+        "advisories": [
+          "GHSA-3vxh-7hh5-vhhm",
+          "GHSA-mmpv-ph5x-x4m3"
+        ]
+      },
+      "drug_id": {
+        "advisories": [
+          "GHSA-hp8p-h8g8-xmg3"
+        ]
+      },
+      "editlid": {
+        "advisories": [
+          "GHSA-2vmh-4qqj-x6wr"
+        ]
+      },
+      "entryID": {
+        "advisories": [
+          "GHSA-xqq3-59h5-xhmr"
+        ]
+      },
+      "execute_report_id": {
+        "advisories": [
+          "GHSA-vm36-mwfp-5jpv"
+        ]
+      },
+      "form_entryID": {
+        "advisories": [
+          "GHSA-xqq3-59h5-xhmr"
+        ]
+      },
+      "form_pid": {
+        "advisories": [
+          "GHSA-c9wg-vrr9-65wj",
+          "GHSA-j2cx-3p5q-ppx5"
+        ]
+      },
+      "formid": {
+        "advisories": [
+          "GHSA-h3xx-8cp7-hf7m",
+          "GHSA-v6qj-gwc5-gf2f"
+        ]
+      },
+      "history_sdoh_id": {
+        "advisories": [
+          "GHSA-9245-7wjc-r885"
+        ]
+      },
+      "id": {
+        "advisories": [
+          "GHSA-3mg9-27fw-m9j6",
+          "GHSA-55gc-5wj7-xxp7",
+          "GHSA-5vhx-xhw4-2wqm",
+          "GHSA-9cgf-m88m-9cvx",
+          "GHSA-9rj4-fxmj-c4r7",
+          "GHSA-m3h6-qq4x-f2r5",
+          "GHSA-mf62-q2xc-hxm3",
+          "GHSA-mg4h-rmrc-pgcj",
+          "GHSA-q5c6-96vf-rx9v",
+          "GHSA-q96x-qw99-6xq9",
+          "GHSA-qc73-4hqx-qh25",
+          "GHSA-r65f-fxf6-4fwr",
+          "GHSA-vg2c-fqwf-37gx",
+          "GHSA-vr7f-7c3w-49g7"
+        ]
+      },
+      "itemid": {
+        "advisories": [
+          "GHSA-49jh-c85h-3vc5"
+        ]
+      },
+      "labGuid": {
+        "advisories": [
+          "GHSA-jh2v-595q-h9vc"
+        ]
+      },
+      "layout_id": {
+        "advisories": [
+          "GHSA-fq58-jp5g-x44q",
+          "GHSA-pc2q-9pcw-v899"
+        ]
+      },
+      "new_category_id": {
+        "advisories": [
+          "GHSA-89j2-7cg2-mm93",
+          "GHSA-92rh-g949-4mvv"
+        ]
+      },
+      "new_patient_id": {
+        "advisories": [
+          "GHSA-89j2-7cg2-mm93",
+          "GHSA-92rh-g949-4mvv"
+        ]
+      },
+      "new_pid": {
+        "advisories": [
+          "GHSA-jwvx-828p-m5hq"
+        ]
+      },
+      "newid": {
+        "advisories": [
+          "GHSA-fq58-jp5g-x44q",
+          "GHSA-pc2q-9pcw-v899"
+        ]
+      },
+      "note_id": {
+        "advisories": [
+          "GHSA-5wh3-jvv7-jgjr"
+        ]
+      },
+      "noteid": {
+        "advisories": [
+          "GHSA-88jx-hfpc-548h"
+        ]
+      },
+      "order_id": {
+        "advisories": [
+          "GHSA-3vvq-pfq6-pw98"
+        ]
+      },
+      "orderid": {
+        "advisories": [
+          "GHSA-xmjf-8fc9-hh38"
+        ]
+      },
+      "parentid": {
+        "advisories": [
+          "GHSA-49jh-c85h-3vc5"
+        ]
+      },
+      "patientId": {
+        "advisories": [
+          "GHSA-39jh-r9hg-rwg7",
+          "GHSA-v688-m84c-5h4v"
+        ]
+      },
+      "patient_id": {
+        "advisories": [
+          "GHSA-74j7-7q95-rvxg",
+          "GHSA-924r-c6jp-67px",
+          "GHSA-gfc4-6w8q-mpqw"
+        ]
+      },
+      "pid": {
+        "advisories": [
+          "GHSA-39jh-r9hg-rwg7",
+          "GHSA-3h5w-672p-v4m9",
+          "GHSA-6fxw-69cq-m7g6",
+          "GHSA-hvp7-q2hp-6j6g",
+          "GHSA-j2cx-3p5q-ppx5",
+          "GHSA-j467-662w-jwvj",
+          "GHSA-jwvx-828p-m5hq",
+          "GHSA-mwmw-qxv3-8whh",
+          "GHSA-p989-5pwh-j34p",
+          "GHSA-q96x-qw99-6xq9",
+          "GHSA-v688-m84c-5h4v",
+          "GHSA-vc2h-x8xf-8jcv"
+        ]
+      },
+      "recid": {
+        "advisories": [
+          "GHSA-hf37-5rp9-j27j"
+        ]
+      },
+      "report_id": {
+        "advisories": [
+          "GHSA-6h9j-m5w9-8938"
+        ]
+      },
+      "sale_id": {
+        "advisories": [
+          "GHSA-hp8p-h8g8-xmg3"
+        ]
+      },
+      "set_encounterid": {
+        "advisories": [
+          "GHSA-v6qj-gwc5-gf2f"
+        ]
+      },
+      "set_pid": {
+        "advisories": [
+          "GHSA-r3q3-p493-95x8",
+          "GHSA-v6qj-gwc5-gf2f"
+        ]
+      },
+      "specimen_id": {
+        "advisories": [
+          "GHSA-3vvq-pfq6-pw98"
+        ]
+      },
+      "template_id": {
+        "advisories": [
+          "GHSA-vc2h-x8xf-8jcv"
+        ]
+      },
+      "thisenc": {
+        "advisories": [
+          "GHSA-52fh-mqq2-wmh9"
+        ]
+      },
+      "thispid": {
+        "advisories": [
+          "GHSA-52fh-mqq2-wmh9"
+        ]
+      },
+      "tracker_id": {
+        "advisories": [
+          "GHSA-2984-qxv9-6r62"
+        ]
+      },
+      "transid": {
+        "advisories": [
+          "GHSA-gfc4-6w8q-mpqw",
+          "GHSA-vr7f-7c3w-49g7"
+        ]
+      },
+      "update_id": {
+        "advisories": [
+          "GHSA-7wm8-wp6x-fm3v",
+          "GHSA-ghmx-67c8-pwp9"
+        ]
+      },
+      "visitid": {
+        "advisories": [
+          "GHSA-h3xx-8cp7-hf7m"
+        ]
+      }
+    }
+  },
+  "flagged": {
+    "tables": {
+      "lbf_data": "provenance is an unpublished draft corpus item; removal is a measured change pending owner decision",
+      "patient_history": "provenance is an unpublished draft corpus item; removal is a measured change pending owner decision"
+    },
+    "params": {
+      "uuid": "sole attestation is a non-public advisory; removal is a measured change pending owner decision"
+    }
+  },
+  "excluded_derivable_count": 3,
+  "tick_only_tables": [
+    "amc_misc_data",
+    "api_log",
+    "clinical_plans",
+    "clinical_rules",
+    "direct_message_log",
+    "employer_data",
+    "form_eye_mag_impplan",
+    "form_vitals",
+    "insurance_data",
+    "issue_encounter",
+    "notification_log",
+    "patient_reminders",
+    "pro_assessments"
+  ],
+  "entries_sha256": "24b0e489a3c13c18baec72932b178a84cb355e97935ae9d6d516e9e00cd26da2"
+}

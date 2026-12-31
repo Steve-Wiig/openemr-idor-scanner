@@ -35,5 +35,7 @@ jobs:
         run: python -m pytest -q
       - name: Published disclosure scope
         run: python research/check_published_scope.py
+      - name: Signature provenance consistency
+        run: python research/check_signature_provenance.py
       - name: Lead-set fingerprint consistency
         run: python research/lead_fingerprint.py --check
