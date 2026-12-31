@@ -5,7 +5,7 @@
 Two entry points run the same checks:
 
 - `python tests/run_all.py` - the canonical CI gate (seven groups, script mode).
-- `python -m pytest -q` - standard discovery (40 tests: 34 granular gate tests
+- `python -m pytest -q` - standard discovery (41 tests: 35 granular gate tests
   plus script bridges). `pip install -e ".[dev]"` installs pytest.
 
 The bridges run each script-mode suite in a subprocess so there is one source of
@@ -123,4 +123,9 @@ Further instrument lessons, each of which cost an aborted run:
 - When adding fixtures, bump the README/ROADMAP counts BEFORE running run_all:
   the fixture-count gate cross-checks live docs against labels.json and will
   correctly fail while the two are mid-flight out of sync.
+- A controller-lane fixture must satisfy every condition of the lane, not just the
+  obvious ones: request key AND persist AND (factory call OR ORM construction) AND
+  no guard. A body with only a request read and a persist can never emit a lead, so
+  it reads as green for the wrong reason. Mirror a known-working fixture's shape.
+
 

@@ -2,6 +2,14 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Controller index reliability: build_index records EVERY same-name class
+  definition (sorted, deterministic) and resolution fails closed across them, so a
+  guarded namesake can no longer mask an unguarded one; the old first-wins setdefault
+  over unsorted rglob also made resolution filesystem-order-dependent. Index read
+  failures are accounted and merged into stats.read_errors, so --fail-on-read-errors
+  gates an incomplete index. Two regression cases (fail-closed across namesakes;
+  all-guarded clears) and a gate case lock both. Cases 35, pytest 41.
+
 - Gates string-awareness, two more sites: _split_args now delegates string
   skipping to the escape-aware walker (an escaped quote closed a string early
   and merged the remaining bind args), and _func_spans uses the string/heredoc-

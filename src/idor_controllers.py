@@ -14,17 +14,42 @@ FACTORY = re.compile(r"(?:createModel\s*\(|new\s+\w*Model\b|->\s*(?:load|find|fe
 GUARD = re.compile(r"(?:EncounterFormAccess::\s*assertFormBelongsToSessionPatient\s*\(|assertFormBelongsToSessionPatient\s*\(|check_pid\s*\(|validate_pid\s*\()")
 SKIP = {"vendor", "node_modules", "tests", ".git"}
 _CACHE = {}
+_READ_ERRORS = {}
+def read_errors():
+    """Index-read failures recorded by _text, keyed by absolute path.
+
+    A file that cannot be read during class indexing previously vanished from
+    the inheritance index as an empty string, with no accounting. Detection
+    still fails open for that class (it cannot be resolved), but the failure is
+    now surfaced through stats.read_errors so --fail-on-read-errors gates it:
+    an incomplete index is not a clean result.
+    """
+    return dict(_READ_ERRORS)
 def _text(p):
     if p not in _CACHE:
         try: _CACHE[p] = p.read_text(encoding="utf-8", errors="replace")
-        except Exception: _CACHE[p] = ""
+        except Exception as e:
+            _CACHE[p] = ""; _READ_ERRORS[p] = type(e).__name__
     return _CACHE[p]
+def _defs(idx, cls):
+    """Normalize an index entry to a list of (path, parent) definitions."""
+    ent = idx.get(cls)
+    if ent is None: return []
+    if isinstance(ent, tuple): return [ent]
+    return list(ent)
 def build_index(base):
+    """Index EVERY class definition, not just the first per short name.
+
+    Sorted traversal makes resolution deterministic: the old setdefault over an
+    unsorted rglob let filesystem enumeration order pick which namesake won.
+    Multiple definitions are retained so resolution can fail closed across them.
+    """
     idx = {}
-    for p in base.rglob("*.php"):
+    _READ_ERRORS.clear()
+    for p in sorted(base.rglob("*.php"), key=str):
         if set(p.relative_to(base).parts[:-1]) & SKIP: continue
         for m in CLASSDEF.finditer(_text(p)):
-            idx.setdefault(m.group(1), (p, m.group(2)))
+            idx.setdefault(m.group(1), []).append((p, m.group(2)))
     return idx
 def _body(text, sig_end):
     """Method body via the string/heredoc-aware walker. A brace inside a string
@@ -49,19 +74,32 @@ def _class_span(text, cls):
     return None
 
 
+def effective_all(cls, method, idx, depth=0):
+    """Every resolution of cls::method across all same-name definitions.
+
+    A guarded namesake must not mask an unguarded one: callers fail closed by
+    flagging if ANY resolution is unguarded. Each definition's own inheritance
+    chain is explored independently.
+    """
+    if depth > 6: return []
+    out = []
+    for p, parent in _defs(idx, cls):
+        t = _text(p)
+        span = _class_span(t, cls)
+        search = t[span[0]:span[1] + 1] if span else t
+        off = span[0] if span else 0
+        hit = None
+        for m in FUNC.finditer(search):
+            if m.group(1) == method:
+                hit = {"cls": cls, "file": p, "body": _body(search, m.end()),
+                       "line": t.count(chr(10), 0, off + m.start()) + 1}
+                break
+        if hit: out.append(hit)
+        elif parent: out.extend(effective_all(parent, method, idx, depth + 1))
+    return out
 def effective(cls, method, idx, depth=0):
-    if depth > 6 or cls not in idx: return None
-    p, parent = idx[cls]
-    t = _text(p)
-    span = _class_span(t, cls)
-    search = t[span[0]:span[1] + 1] if span else t
-    off = span[0] if span else 0
-    for m in FUNC.finditer(search):
-        if m.group(1) == method:
-            return {"cls": cls, "file": p, "body": _body(search, m.end()),
-                    "line": t.count(chr(10), 0, off + m.start()) + 1}
-    if parent: return effective(parent, method, idx, depth + 1)
-    return None
+    r = effective_all(cls, method, idx, depth)
+    return r[0] if r else None
 
 
 def analyze_handler(content, handler, base, idx):
@@ -77,12 +115,11 @@ def analyze_handler(content, handler, base, idx):
     pairs += DIRECT_NEW.findall(t)
     out = []
     for cls, meth in sorted(set(pairs)):
-        eff = effective(cls, meth, idx)
-        if not eff: continue
-        b = eff["body"]
-        if REQ_ID.search(b) and PERSIST.search(b) and (FACTORY.search(b) or _orm_construct(b, idx)) and not GUARD.search(b):
-            out.append({"class": cls, "method": meth, "defined_in": eff["cls"],
-                        "file": str(eff["file"].relative_to(base)).replace("\\", "/"), "line": eff["line"]})
+        for eff in effective_all(cls, meth, idx):
+            b = eff["body"]
+            if REQ_ID.search(b) and PERSIST.search(b) and (FACTORY.search(b) or _orm_construct(b, idx)) and not GUARD.search(b):
+                out.append({"class": cls, "method": meth, "defined_in": eff["cls"],
+                            "file": str(eff["file"].relative_to(base)).replace("\\", "/"), "line": eff["line"]})
     return out
 import json as _json
 from pathlib import Path as _Path
@@ -105,10 +142,10 @@ def _is_orm_entity(cls, idx, depth=0):
         return False
     if cls.endswith("Model") or cls in ORM_BASES:
         return True
-    ent = idx.get(cls)
-    if not ent:
-        return False
-    return _is_orm_entity(ent[1], idx, depth + 1)
+    for ent in _defs(idx, cls):
+        if _is_orm_entity(ent[1], idx, depth + 1):
+            return True
+    return False
 
 
 def _orm_construct(body, idx):

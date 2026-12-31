@@ -168,6 +168,61 @@ def case_include_guard_string_brace_invoked():
     return 1 if lead_count(t) == 0 else 0
 
 
+
+_DUP_ENTITY = (
+    "<?php\n"
+    "class ORDataObject\n{\n    public function persist() {}\n}\n"
+    "class FormDupEntity extends ORDataObject\n{\n"
+    "    public $id;\n    function __construct($id = null) { $this->id = $id; }\n}\n"
+)
+_DUP_GUARDED = _DUP_ENTITY + (
+    "class C_FormDup\n{\n    public $form;\n    function save()\n    {\n"
+    "        $this->form = new FormDupEntity($_GET['id']);\n"
+    "        EncounterFormAccess::assertFormBelongsToSessionPatient($_GET['id']);\n"
+    "        $this->form->persist();\n    }\n}\n"
+)
+_DUP_UNGUARDED = _DUP_ENTITY + (
+    "class C_FormDup\n{\n    public $form;\n    function save()\n    {\n"
+    "        $this->form = new FormDupEntity($_GET['id']);\n"
+    "        $this->form->persist();\n    }\n}\n"
+)
+_DUP_ENDPOINT = (
+    "<?php\n"
+    "require_once(\"../../globals.php\");\n"
+    "$c = new C_FormDup();\n$c->save();\n"
+)
+
+
+def case_duplicate_class_fail_closed():
+    """A guarded namesake must not mask an unguarded same-name class.
+
+    Two files define C_FormDup; one guards, one does not. Resolution must fail
+    closed across definitions regardless of filesystem enumeration order. The
+    method bodies construct an ORM entity, because the controller lane requires
+    a factory call or ORM construction as well as a request key and a persist.
+    """
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "a.php").write_text(_DUP_GUARDED, encoding="utf-8")
+    (t / "b.php").write_text(_DUP_UNGUARDED, encoding="utf-8")
+    (t / "endpoint.php").write_text(_DUP_ENDPOINT, encoding="utf-8")
+    return lead_count(t)
+
+
+def case_duplicate_class_all_guarded_clears():
+    """When every same-name definition is guarded, no lead is emitted.
+
+    Same shape as the fail-closed case, so a pass here means guards cleared the
+    lead rather than the lane never reaching the write.
+    """
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "a.php").write_text(_DUP_GUARDED, encoding="utf-8")
+    (t / "b.php").write_text(_DUP_GUARDED, encoding="utf-8")
+    (t / "endpoint.php").write_text(_DUP_ENDPOINT, encoding="utf-8")
+    return 1 if lead_count(t) == 0 else 0
+
+
 def main():
     cases = [
         ("skip-relative-to-target-root", case_vendor_root),
@@ -176,6 +231,8 @@ def main():
         ("read-error-gate-exit-code", case_read_error_gate_exit_code),
         ("include-guard-string-brace-definition", case_include_guard_string_brace_definition),
         ("include-guard-string-brace-invoked", case_include_guard_string_brace_invoked),
+        ("duplicate-class-fail-closed", case_duplicate_class_fail_closed),
+        ("duplicate-class-all-guarded-clears", case_duplicate_class_all_guarded_clears),
     ]
     # A case defined but not registered here would silently never run.
     import re as _rx

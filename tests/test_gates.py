@@ -591,5 +591,30 @@ def test_pins_gate_fails_on_missing_config():
     assert pins_gate_fails_on_missing_config()
 
 
+@case
+def index_read_failures_are_recorded():
+    """Controller-index read failures must be accounted, not silently empty.
+
+    Calls the real build_index on a tree with an unreadable PHP path and checks
+    the failure is recorded for the scan-level read-error gate.
+    """
+    import sys, tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "src"))
+    import idor_controllers as C
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        (t / "Trap.php").mkdir()
+        C._CACHE.clear()
+        C.build_index(t)
+        errs = C.read_errors()
+        return len(errs) == 1 and all(isinstance(v, str) for v in errs.values())
+
+
+def test_index_read_failures_are_recorded():
+    assert index_read_failures_are_recorded()
+
+
 if __name__ == "__main__":
     main()

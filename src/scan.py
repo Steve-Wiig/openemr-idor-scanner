@@ -61,6 +61,14 @@ def scan(target, known, config=None):
                 leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3], "lead_id": lead_id(rel, "controller", chain=ch[:3])}
     print("phase1 leads", len(leads), "%.1fs" % (time.time() - t0), flush=True)
     out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
+    # Merge controller-index read failures into the same accounting so the
+    # existing --fail-on-read-errors gate covers them. Dedup by file: a file
+    # unreadable in the primary pass is also unreadable during indexing.
+    _seen = {e["file"] for e in read_errors}
+    for _ap, _err in C.read_errors().items():
+        _rel = str(Path(_ap).relative_to(target)).replace("\\", "/")
+        if _rel not in _seen:
+            read_errors.append({"file": _rel, "error": _err}); _seen.add(_rel)
     stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
     return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]], "stats": stats}
 def _find_signature_config():

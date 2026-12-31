@@ -116,3 +116,10 @@ fragment, `--baseline` against a pre-fix file reports those writes as new even t
 their classification did not change. Re-capture the baseline after such a fix, and
 read the release notes for the affected count. The split-literal WHERE fix changed
 8 statement IDs at v8_5_0 with zero classification flips.
+
+### Index read failures
+
+`stats.read_errors` also includes controller-index read failures, merged and
+deduplicated by file. A class file that cannot be read during indexing cannot be
+resolved, so detection still fails open for that class - but the result is no longer
+readable as clean: `--fail-on-read-errors` exits 3 on an incomplete index as well.
