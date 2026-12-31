@@ -35,7 +35,7 @@ Signatures are derived from **published** advisory text only. Lead counts depend
 scanner revision, the signature configuration, and the advisory corpus used for known-path
 labelling, so every measurement below is pinned to those inputs.
 
-Measured at scanner `c129efd`, configuration 60 tables / 50 parameters, advisory corpus
+Measured at scanner `e15ef6c`, configuration 60 tables / 50 parameters, advisory corpus
 345 published advisories:
 
 | Tag | Leads | Novel | Known |
