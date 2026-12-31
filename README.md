@@ -229,7 +229,7 @@ Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the ful
 
 `--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
 
-A full tree is a single pass: **4350 PHP files in 23s** measured on the
+A full tree is a single pass: **4350 PHP files in 19s** measured on the
 `v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU. The figure is a warm-cache median of alternating
 runs; the first read of a tree from cold disk took about five minutes on this rig.
 A single timed run is not a reliable comparison - an early cold-vs-warm comparison
