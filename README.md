@@ -20,6 +20,8 @@ patient's record. It is write-side only - read-side IDOR is not covered.
 ## What it does not do
 
 - **Not a precision claim at scale.** Adjudication so far covers a handful of leads.
+  See `docs/ADJUDICATION.md` for the protocol, one measured attempt, and why its
+  labels were rejected.
 
 - **Not a substitute for review.** It surfaces candidates; a human decides.
 

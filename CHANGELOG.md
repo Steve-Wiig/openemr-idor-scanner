@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Independent-adjudication protocol and one measured attempt recorded in
+  docs/ADJUDICATION.md: calibration under a pre-registered scoring rule, a real-code
+  pilot, and citation validation that rejected the labels. One author label was
+  overturned by a verified structural claim. The precision gap remains open; four
+  protocol defects and four falsified hypotheses are recorded.
+
 - WHERE extraction merges adjacent SQL literals: PHP concatenation split one
   statement across literals, so extraction stopped at the closing quote and a
   patient-scoped write read as unscoped when a request-supplied key shared the
