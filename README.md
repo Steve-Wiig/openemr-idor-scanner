@@ -123,7 +123,7 @@ list. The harness prints every count above; none is taken from a separate script
 
 ### Regression suite
 
-44 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+47 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
@@ -200,7 +200,10 @@ Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the ful
 `--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
 
 A full tree is a single pass: **4350 PHP files in 17s** measured on the
-`v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU.
+`v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU. The figure is a warm-cache median of alternating
+runs; the first read of a tree from cold disk took about five minutes on this rig.
+A single timed run is not a reliable comparison - an early cold-vs-warm comparison
+here looked like a 19x speedup and was purely I/O cache state.
 
 ### What a lead looks like
 

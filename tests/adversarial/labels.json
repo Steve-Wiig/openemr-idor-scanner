@@ -42,5 +42,8 @@
   "class_e_parsing/06_safe_stray_paren_in_sql_string.php": "SAFE",
   "class_e_parsing/07_vuln_stray_paren_request_pid.php": "VULN",
   "class_e_parsing/08_safe_own_record_insert_addform.php": "SAFE",
-  "class_e_parsing/09_vuln_own_insert_plus_unscoped_update.php": "VULN"
+  "class_e_parsing/09_vuln_own_insert_plus_unscoped_update.php": "VULN",
+  "class_e_parsing/10_vuln_url_string_before_param_read.php": "VULN",
+  "class_e_parsing/11_vuln_block_markers_in_strings.php": "VULN",
+  "class_e_parsing/12_safe_commented_out_write_only.php": "SAFE"
 }

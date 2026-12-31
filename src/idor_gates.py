@@ -10,11 +10,60 @@ CALL_RX = re.compile(r"(?:sqlStatement|sqlQuery|sqlInsert|QueryUtils::\w+)\s*\("
 DBFN_RX = re.compile(r"(?:sqlQuery|sqlStatement|fetchSingleValue|querySingleRow|fetchRecords)\s*\(")
 def _blank(m):
     return re.sub(r"[^\n]", " ", m.group(0))
+_COMMENT_TOKEN = re.compile(r"""['"]|<<<|/\*|//|#""")
+
+
+def _blank_comment(span):
+    """Blank a comment, preserving newlines so line numbers stay accurate."""
+    return "".join("\n" if ch == "\n" else " " for ch in span)
+
+
 def strip_comments(text):
-    text = re.sub(r"/\*.*?\*/", _blank, text, flags=re.S)
-    text = re.sub(r"//[^\n]*", _blank, text)
-    text = re.sub(r"(?m)^[ \t]*#[^\n]*", _blank, text)
-    return text
+    """Blank PHP comments without touching string literals or heredoc bodies.
+
+    Regex-only stripping mistook comment markers inside strings for real comments:
+    a URL in a string ("https://...") blanked the rest of its line, and stray block
+    markers could blank a span covering a parameter read. Either made an analysed
+    file look clean - a false negative. This walks the token positions once, skips
+    strings and heredocs, and blanks only genuine comments. A '#' starts a comment
+    only at line start, as before.
+    """
+    out = []
+    pos = 0
+    n = len(text)
+    for m in _COMMENT_TOKEN.finditer(text):
+        i = m.start()
+        if i < pos:
+            continue
+        out.append(text[pos:i])
+        tok = m.group(0)
+        if tok in ("'", '"'):
+            j = _skip_string(text, i)
+            out.append(text[i:j]); pos = j
+        elif tok == "<<<":
+            j = _skip_heredoc(text, i)
+            if j > i:
+                out.append(text[i:j]); pos = j
+            else:
+                out.append(tok); pos = i + 3
+        elif tok == "/*":
+            e = text.find("*/", i + 2)
+            e = n if e < 0 else e + 2
+            out.append(_blank_comment(text[i:e])); pos = e
+        elif tok == "//":
+            e = text.find("\n", i)
+            e = n if e < 0 else e
+            out.append(_blank_comment(text[i:e])); pos = e
+        else:
+            ls = text.rfind("\n", 0, i) + 1
+            if not text[ls:i].strip():
+                e = text.find("\n", i)
+                e = n if e < 0 else e
+                out.append(_blank_comment(text[i:e])); pos = e
+            else:
+                out.append(tok); pos = i + 1
+    out.append(text[pos:])
+    return "".join(out)
 def _skip_string(s, i):
     """Index just past a quoted PHP string literal, honouring backslash escapes."""
     q = s[i]; i += 1; n = len(s)

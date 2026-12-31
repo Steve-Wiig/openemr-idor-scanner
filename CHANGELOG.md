@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased (after the v1.11.0 tag)
+
+- Temporal-validation inputs are rebuildable from public sources
+  (`research/build_inputs.py`); the harness prints every published count, and
+  rebuilt inputs reproduce the originals on stdout, summary counts and per-file
+  label lists. See `docs/REPRODUCIBILITY.md`.
+- `strip_comments` no longer blanks string literals or heredoc bodies. A URL inside
+  a string previously erased the rest of its line, deleting a following parameter
+  read and making an unguarded write invisible. Third string-blind helper closed
+  after `_split_args` and `_balanced`; two VULN fixtures plus one SAFE fixture whose
+  only write is genuinely commented out. No lead change across five tags.
+- Runtime measurement method documented: warm-cache medians of alternating runs.
+  A cold-disk first read is far slower and must not be compared against a warm run.
+
+The v1.11 entry below describes the v1.11.0 tag as shipped; its fixture count is not
+retroactively edited.
+
 ## v1.11 - detection correctness, coverage honesty, packaging
 
 Detector fixes, each locked by paired fixtures and A/B'd across five tags:
