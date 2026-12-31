@@ -2,6 +2,16 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- Request-object identifier support: the parameter gate and taint tracking now
+  recognise `->query->`/`->request->` bag accessors (getString/getInt/getBoolean/
+  get/all), the idiom OpenEMR is migrating to. `idor_features` imports REQUEST_RX
+  from the gate instead of keeping a superglobals-only copy, removing a drift
+  site exposed by the new overwrite fixture. Restores one known lead
+  (fax_dispatch.php, named in GHSA-4jx6-jjc9-34rj) at v8_3_0/v8_4_1/v8_5_0 that
+  had vanished by idiom migration rather than remediation; novel counts and all
+  temporal-harness counts are unchanged. Bare `$request->get()` and keys outside
+  the advisory-derived vocabulary remain documented gaps. Suite 59/59.
+
 - Closure wrappers no longer preempt bind extraction for variable-assigned SQL:
   an enclosing call whose first argument is a closure literal is a wrapper, not
   a SQL call; accepting it lost the binds and blocked the SQL-variable fallback,

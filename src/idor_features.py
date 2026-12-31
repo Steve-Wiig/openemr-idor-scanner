@@ -22,7 +22,10 @@ SESSION_RX = re.compile(
     r"|PatientSessionUtil|SessionUtil|getPid\s*\(|\bsession\b\s*->\s*get\s*\(\s*['\"]pid)",
     re.I
 )
-REQUEST_RX = re.compile(r"\$_(GET|POST|REQUEST|COOKIE)\s*\[", re.I)
+# Request-source vocabulary is imported from the scanner gate so the feature
+# module cannot drift behind it (a local superglobals-only copy previously read
+# request-object overwrites of a session pid as still trusted).
+from idor_gates import REQUEST_RX
 PID_WHERE_RX = re.compile(r"`?(pid|patient_id)`?\s*=\s*\?", re.I)
 
 

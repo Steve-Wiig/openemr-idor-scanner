@@ -2,7 +2,7 @@
 import re
 Q = r"[\x27\x22]"
 SESSION_RX = re.compile(r"(?:\$_SESSION\[\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\]|->get\(\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\)|PatientSessionUtil::getPid\s*\(\s*\))")
-REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,)")
+REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,|->\s*(?:query|request)\s*->\s*(?:getString|getInt|getBoolean|get|all)\s*\()")
 GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
 ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
 WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
@@ -194,15 +194,18 @@ def bind_vars(text, expr, pos):
 def param_rx(keys):
     """Request-source pattern for the given identifier keys.
 
-    Covers superglobal subscripts and filter_input(), the idiom used by the legacy
-    form handlers. Single source of truth so the construction sites cannot drift.
+    Covers superglobal subscripts, filter_input(), and request-object bag accessors
+    (->query->/->request-> getString/getInt/getBoolean/get/all), the idiom OpenEMR is
+    migrating to. A bare ->get() is deliberately NOT matched: it would collide with
+    session wrappers. Single source of truth so the construction sites cannot drift.
     Keys are required so a non-identifier key does not satisfy the gate.
     """
     k = "|".join(keys)
     q = r"[\x27\x22]"
     return re.compile(
         r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[\s*" + q + r"(?:" + k + r")" + q
-        + r"|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,\s*" + q + r"(?:" + k + r")" + q + r")",
+        + r"|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,\s*" + q + r"(?:" + k + r")" + q
+        + r"|->\s*(?:query|request)\s*->\s*(?:getString|getInt|getBoolean|get|all)\s*\(\s*" + q + r"(?:" + k + r")" + q + r")",
         re.I)
 
 

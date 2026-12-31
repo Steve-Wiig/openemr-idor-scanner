@@ -39,7 +39,8 @@ ownership.tsv  190 lines  sha256 bd43085a847cd43a068cb6cb9963c6fa037a46fc98bd53c
 ```
 
 The signatures derived from the pre-split corpus are 13 tables / 8 parameters
-under both input sets.
+under both input sets. Re-verified after the
+request-object identifier extension: identical counts.
 
 ## What the harness prints
 

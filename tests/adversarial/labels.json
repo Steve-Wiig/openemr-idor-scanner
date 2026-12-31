@@ -54,5 +54,8 @@
   "class_e_parsing/18_vuln_queryutils_own_insert_plus_update.php": "VULN",
   "class_e_parsing/19_safe_var_sql_in_wrapper_guarded.php": "SAFE",
   "class_e_parsing/20_safe_heredoc_var_sql_in_wrapper_guarded.php": "SAFE",
-  "class_e_parsing/21_vuln_var_sql_in_wrapper_no_guard.php": "VULN"
+  "class_e_parsing/21_vuln_var_sql_in_wrapper_no_guard.php": "VULN",
+  "class_e_parsing/22_vuln_request_object_id_read.php": "VULN",
+  "class_e_parsing/23_vuln_session_pid_overwritten_by_request_object.php": "VULN",
+  "class_e_parsing/24_safe_session_get_is_not_request.php": "SAFE"
 }

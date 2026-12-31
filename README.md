@@ -56,7 +56,11 @@ Tag checkouts (detached, clean):
 | v8_4_1 | a43edad9ea |
 | v8_5_0 | c1b2b8bcbe |
 
-The cliff at v8_3_0 matches a known large-scale remediation wave. The forms that disappear
+The cliff at v8_3_0 matches a known large-scale remediation wave. One known lead in that drop was not remediation: its identifier read
+migrated from a superglobal to the request-object idiom at v8_3_0 and the
+parameter gate stopped seeing it. Request-object support restores that lead
+at v8_3_0 and later, and the published matrix includes it. Lead counts across
+revisions are therefore not a pure remediation signal. The forms that disappear
 there are exactly the ones that advisory names. The detector was not told where the fixes landed.
 
 Earlier revisions of this table reported different counts. They are not comparable: the
@@ -123,7 +127,7 @@ list. The harness prints every count above; none is taken from a separate script
 
 ### Regression suite
 
-56 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
+59 labeled PHP fixtures across five weakness classes, all passing and enforced in CI
 (tests/adversarial/run.py exits nonzero on any mismatch):
 
 - Class A: guard scoping (guard must precede and cover the write key).
@@ -158,6 +162,11 @@ following classes are handled (the gate recognises them correctly):
 - Direct copies of session variables (`$p = $pid;` when `$pid` is session-bound)
   are traced to trusted provenance.
 
+- Request-object bag reads (`$request->query->getString('id')`,
+  `$request->request->getInt('form_pid')`, ...) are recognised as request sources
+  by both the parameter gate and taint tracking, including overwrites of a
+  session-bound variable.
+
 The following classes are recognised limitations:
 
 - `EncounterSessionUtil::getEncounter` is session-derived but the upstream
@@ -175,6 +184,11 @@ The following classes are recognised limitations:
 - Dynamic table names are not recognised as writes at all. This is a
   detection-direction gap, not only a scope limitation: some writes are
   never emitted as leads.
+
+- Identifier reads through a bare `$request->get()` (no query/request bag) are
+  not recognised, and identifier keys that never appear in advisory text are
+  outside the vocabulary by design; a file whose only identifier key is outside
+  it is not analysed. The vocabulary is not hand-extended.
 
 These known limitations yield false positives (and, for dynamic tables, false
 negatives) that are adjudicated manually and never auto-suppressed.
@@ -215,7 +229,7 @@ Use `--token <GitHub PAT>` (or set `GITHUB_TOKEN`) on the fetch step for the ful
 
 `--known-vulns` optionally takes a JSON list of already-reported file paths to label. `--signatures` overrides the shipped signature config.
 
-A full tree is a single pass: **4350 PHP files in 17s** measured on the
+A full tree is a single pass: **4350 PHP files in 23s** measured on the
 `v8_5_0` checkout (Python 3.14.0, one core, warm cache). Runtimes vary with disk and CPU. The figure is a warm-cache median of alternating
 runs; the first read of a tree from cold disk took about five minutes on this rig.
 A single timed run is not a reliable comparison - an early cold-vs-warm comparison
