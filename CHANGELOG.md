@@ -9,7 +9,8 @@
   Three fixtures (one SAFE, two VULN) lock it.
   Measured across five tags: no lead change, no write-count change, no
   classification flip; 8 writes at v8_5_0 gained an accurate WHERE fragment where
-  the reason was previously empty. Those writes get new statement IDs (the ID
+  the reason was previously empty. Those writes get new statement IDs (the ID The previously documented 8-write UPDATE/DELETE residual is resolved: the
+  residual list is now empty, not merely re-counted.
   hashes the WHERE), so a pre-fix baseline reports them as new - see the
   migration note in docs/OUTPUT_SCHEMA.md.
 

@@ -90,15 +90,15 @@ terminator), a `.=` precedes the write on its own line, or extraction hit the
 concatenated SQL whose real `WHERE id = ?` is unscoped - the lead was correct but
 the stated reason was not.
 
-Measured at v8_5_0: 24 of 70 reported writes have an empty WHERE fragment. 6 are
-flagged; 10 are INSERT/REPLACE, which have no WHERE by design; 8 UPDATE/DELETE
-remain unflagged. The annotation is partial, not a closed gap.
+Measured at v8_5_0: 16 of 70 reported writes have an empty WHERE fragment. 6 are
+flagged; the other 10 are INSERT/REPLACE, which have no WHERE by design. No
+UPDATE/DELETE write reports an unexplained empty fragment.
 
-Residual causes (structural counts; paths withheld pending upstream remediation):
-- WHERE present but not extracted: 8
-
-An empty `where` without the flag therefore still needs reading. Extending the
-heuristic to those causes is a separate, measured change.
+An earlier revision documented 8 UPDATE/DELETE writes whose WHERE existed in
+source but was not extracted. All 8 were caused by PHP concatenation splitting
+one statement across literals; merging adjacent literals resolved every one,
+with no classification change. The residual list is therefore empty rather than
+merely re-counted.
 
 The 80-character display cut is **not** flagged: it shortens a fragment that was
 extracted correctly and does not make the reason unreliable. The flag takes no
