@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.12.0 tag)
 
+- Test-gate fix: the `__main__` guard in tests/test_gates.py sat above later
+  additions, so run_all (script mode) silently ran a subset of the @case tests
+  while pytest ran them all. The guard now sits at the end and a registry-lock
+  case fails if any @case is defined below it. Five schema-2 cases that had been
+  skipped by the canonical gate now execute.
+
 - Schema 2.0: unguarded writes are named objects with stable statement IDs
   (file + table + verb + normalised WHERE + occurrence ordinal; line is
   display-only). Leads carry a lead_id. The per-lead write cap and every other

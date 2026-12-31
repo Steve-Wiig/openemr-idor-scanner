@@ -177,8 +177,6 @@ def main():
     sys.exit(1 if failed else 0)
 
 
-if __name__ == "__main__":
-    main()
 
 # --- pytest discovery: explicit wrappers over the @case functions above ---
 
@@ -307,3 +305,24 @@ def test_statement_id_occurrence_ordinal():
 
 def test_scan_output_schema_2_named_objects():
     assert scan_output_schema_2_named_objects()
+
+@case
+def case_registry_matches_source():
+    """Script mode must execute every @case defined in this file.
+
+    The __main__ guard used to sit above later additions, so run_all silently ran
+    a subset while pytest (which imports the whole module) ran them all. This case
+    is defined before the guard, so a future append below it fails here.
+    """
+    import re
+    from pathlib import Path
+    src = Path(__file__).resolve().read_text(encoding="utf-8")
+    return len(CASES) == len(re.findall(r"(?m)^@case\b", src))
+
+
+def test_case_registry_matches_source():
+    assert case_registry_matches_source()
+
+
+if __name__ == "__main__":
+    main()
