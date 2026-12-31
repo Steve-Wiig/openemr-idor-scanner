@@ -114,6 +114,8 @@ def main():
                     help="Exit 1 if any lead is present (default: exit 0 on a completed scan)")
     ap.add_argument("--sarif", type=Path, default=None,
                     help="Also write SARIF 2.1.0 (results are level=warning: candidates)")
+    ap.add_argument("--fail-on-read-errors", action="store_true",
+                    help="Exit 3 if any file could not be read (stats.read_errors nonempty)")
     a = ap.parse_args()
     if a.signatures:
         import signatures
@@ -164,5 +166,10 @@ def main():
     elif a.fail_on_leads and res["leads"]:
         print("GATE: %d lead(s) present (--fail-on-leads)" % len(res["leads"]), file=sys.stderr)
         sys.exit(1)
+    # Checked last: reached only when no lead gate already exited 1 or 2, so a
+    # checkout with unreadable files cannot pass CI silently.
+    if a.fail_on_read_errors and _re:
+        print("GATE: %d unreadable file(s) (--fail-on-read-errors)" % len(_re), file=sys.stderr)
+        sys.exit(3)
 if __name__ == "__main__":
     main()

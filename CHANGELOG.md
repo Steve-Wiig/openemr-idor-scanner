@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- `--fail-on-read-errors` exits 3 when `stats.read_errors` is nonempty, so a broken
+  checkout cannot pass CI on exit 0. Checked after the lead gates (1/2 win).
+  Default behaviour unchanged. Regression case uses a directory named trap.php so
+  it runs on Windows without a chmod skip; the case registry is now locked against
+  a defined-but-unregistered case silently never running.
+
 - SECURITY.md now states the published-scope exception (remediation-cleared records
   only) and research/check_published_scope.py gates the published list against a pin
   measured from the temporal harness. Wired into CI. The script name needed a

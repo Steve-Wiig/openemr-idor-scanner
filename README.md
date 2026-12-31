@@ -111,7 +111,7 @@ must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and
 
 | Command | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| `src/scan.py` | scan completed - **leads may still be present**; inspect `leads` | gate tripped: new leads vs `--baseline`, or any lead with `--fail-on-leads` | target not found / invalid argument | - |
+| `src/scan.py` | scan completed - **leads may still be present**; inspect `leads` | gate tripped: new leads vs `--baseline`, or any lead with `--fail-on-leads` | target not found / invalid argument | unreadable files present (`--fail-on-read-errors`) |
 | `src/fetch_advisories.py` | complete corpus | - | request or response error | partial or empty corpus (unless `--allow-partial`) |
 | `tests/run_all.py` | all test groups passed | - | - | - |
 
@@ -120,7 +120,7 @@ By default `scan.py` does not use the exit code to signal findings; the opt-in g
 
 ### CI gate
 
-Exit 0 means the scan completed, not that the tree is clean. Two opt-in gates make
+Exit 0 means the scan completed, not that the tree is clean. Three opt-in gates make
 it usable in CI without wrapper code:
 
 ```bash
@@ -130,12 +130,16 @@ python src/scan.py --target <checkout> --advisories advisories.json \
     --output leads.json --baseline prior.json    # exit 1 only on NEW leads
 python src/scan.py --target <checkout> --advisories advisories.json \
     --output leads.json --sarif leads.sarif      # SARIF 2.1.0 for code scanning
+python src/scan.py --target <checkout> --advisories advisories.json \
+    --output leads.json --fail-on-read-errors   # exit 3 if any file unreadable
 ```
 
 `--baseline` compares **statement IDs**, so line-number drift is a no-op; a lead
 that gains a previously unseen write counts as new. The baseline must be schema
 2.0 (a 1.0 file has no verb, so its IDs cannot be recomputed) and is rejected with
-exit 2 otherwise. When both gates are given, `--baseline` wins. SARIF results are
+exit 2 otherwise. When both gates are given, `--baseline` wins. `--fail-on-read-errors` is checked last: it exits 3 only
+when no lead gate already exited 1 or 2, so a checkout with unreadable files
+cannot pass silently. SARIF results are
 `level: warning` with the statement ID in `partialFingerprints` - candidates for
 triage, not confirmed vulnerabilities.
 

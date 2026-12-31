@@ -88,12 +88,47 @@ def case_read_error_reported():
     return 1 if ("trap.php" in errs and "real.php" in leads) else 0
 
 
+def case_read_error_gate_exit_code():
+    """--fail-on-read-errors exits 3; default stays 0; lead gates take precedence.
+
+    Uses a DIRECTORY named trap.php so read_text raises on every platform. A
+    chmod-based fixture would need a Windows skip and would not run here.
+    """
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    (t / "real.php").write_text(VULN, encoding="utf-8")
+    (t / "trap.php").mkdir()
+    adv = t / "adv.json"; adv.write_text("[]", encoding="utf-8")
+    out = t / "out.json"
+
+    def code(extra):
+        return subprocess.run(
+            [sys.executable, str(SCAN), "--target", str(t),
+             "--advisories", str(adv), "--output", str(out)] + extra,
+            capture_output=True, text=True).returncode
+
+    default = code([])
+    gated = code(["--fail-on-read-errors"])
+    precedence = code(["--fail-on-leads", "--fail-on-read-errors"])
+    print("      exits: default=%d read-gate=%d lead-gate=%d (want 0/3/1)"
+          % (default, gated, precedence))
+    return 1 if (default == 0 and gated == 3 and precedence == 1) else 0
+
+
 def main():
     cases = [
         ("skip-relative-to-target-root", case_vendor_root),
         ("include-guard-definition-not-invocation", case_include_guard_definition),
         ("read-error-reported-not-cleared", case_read_error_reported),
+        ("read-error-gate-exit-code", case_read_error_gate_exit_code),
     ]
+    # A case defined but not registered here would silently never run.
+    import re as _rx
+    _src = Path(__file__).resolve().read_text(encoding="utf-8")
+    _n = len(_rx.findall(r"(?m)^def case_", _src))
+    if len(cases) != _n:
+        print("FAIL  registry: %d registered, %d defined" % (len(cases), _n))
+        sys.exit(1)
     failed = 0
     for name, fn in cases:
         n = fn()
