@@ -250,6 +250,13 @@ def analyze(content, prefixes):
         tail = text[p:]
         _semi = tail.find(";")
         tail = tail[:_semi] if _semi > 0 else tail[:1200]
+        # PHP concatenation splits one statement across literals:
+        #   "UPDATE ... WHERE " . "pid = ? AND id = ?"
+        # WHERE extraction stopped at the closing quote, so a patient-scoped write
+        # read as unscoped whenever a request-supplied key shared the WHERE. Merge
+        # adjacent literals (quote . quote) before extraction. A concatenation with
+        # a variable between literals is not adjacent and is deliberately untouched.
+        tail = re.sub(r"[\x27\x22]\s*\.\s*[\x27\x22]", "", tail)
         wm = re.search(r"\bWHERE\b", tail, re.I)
         where = ""
         if wm:

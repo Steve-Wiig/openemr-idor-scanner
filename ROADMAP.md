@@ -4,7 +4,7 @@
 
 Focused and validated. Advisory-derived signatures, a provenance-aware ownership
 gate, and cross-version remediation tracking. Held-out temporal-split validation: 13 strong independent labels (cleared at v8_3_0),
-2 additional at v8_4_1, 9 persisting-named candidates, 20 in triage queue. Path B adversarial hardening complete: 59 regression fixtures (19 at Path B, expanded by later correctness passes)
+2 additional at v8_4_1, 9 persisting-named candidates, 20 in triage queue. Path B adversarial hardening complete: 62 regression fixtures (19 at Path B, expanded by later correctness passes)
 across Classes A-E, all passing and gated in CI; correctness fixes landed for guard
 scoping (A), positional binding (B), and flow provenance (C). One additional
 cross-patient IDOR surfaced by the stricter analysis is handled via private

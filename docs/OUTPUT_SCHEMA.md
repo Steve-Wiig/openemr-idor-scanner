@@ -103,3 +103,16 @@ heuristic to those causes is a separate, measured change.
 The 80-character display cut is **not** flagged: it shortens a fragment that was
 extracted correctly and does not make the reason unreliable. The flag takes no
 part in `statement_id`, so baselines are unaffected by it.
+
+### Identity and improved extraction
+
+`statement_id` hashes the normalised WHERE fragment, so **improving WHERE extraction
+changes the ID of the affected writes**. This is deliberate: the WHERE is part of
+what makes a statement the statement it is, and dropping it would collapse distinct
+writes onto the occurrence ordinal alone.
+
+Consequence for baselines: after a detector fix that recovers a previously empty
+fragment, `--baseline` against a pre-fix file reports those writes as new even though
+their classification did not change. Re-capture the baseline after such a fix, and
+read the release notes for the affected count. The split-literal WHERE fix changed
+8 statement IDs at v8_5_0 with zero classification flips.

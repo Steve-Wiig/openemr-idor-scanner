@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (after the v1.13.0 tag)
+
+- WHERE extraction merges adjacent SQL literals: PHP concatenation split one
+  statement across literals, so extraction stopped at the closing quote and a
+  patient-scoped write read as unscoped when a request-supplied key shared the
+  WHERE. Confirmed false-positive source, reproduced with superglobals alone.
+  Three fixtures (one SAFE, two VULN) lock it.
+  Measured across five tags: no lead change, no write-count change, no
+  classification flip; 8 writes at v8_5_0 gained an accurate WHERE fragment where
+  the reason was previously empty. Those writes get new statement IDs (the ID
+  hashes the WHERE), so a pre-fix baseline reports them as new - see the
+  migration note in docs/OUTPUT_SCHEMA.md.
+
 ## v1.13 - stable statement IDs, CI gates, harness-in-CI (2026-12-31)
 
 - `where_truncated` on write objects: marks a WHERE fragment known incomplete
