@@ -48,8 +48,10 @@ Until then, transparent gate-based detection is more honest than a decorative mo
 - Precision: session-pid tracing, own-record INSERTs (including QueryUtils::sqlInsert),
   direct-copy aliasing, request-object bag reads, and wrapper bind extraction are
   handled and fixture-locked. Remaining conservative flags are deliberate:
-  EncounterSessionUtil::getEncounter (the set_encounter setter's patient-ownership
-  validation is unverified), interprocedural aliasing, conditional guards, and
+  EncounterSessionUtil::getEncounter (verified: the session-encounter setter stores the supplied value without
+  establishing patient ownership on the non-zero path, so a session encounter is
+  not an ownership anchor - the same set-only pattern as a pid setter that merely
+  writes the session value), interprocedural aliasing, conditional guards, and
   include-chain guard propagation.
 - Disclosure: per-file records are published only for the remediation-cleared set
   (docs/TEMPORAL_LABELS.md). Persisting candidates and the triage queue stay local

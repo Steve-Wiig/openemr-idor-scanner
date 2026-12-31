@@ -2,6 +2,11 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Session-encounter conservatism verified rather than assumed: the setter stores
+  the supplied value without establishing patient ownership on the non-zero path,
+  so refusing to treat a session encounter as an ownership anchor is correct by
+  design. ROADMAP no longer lists it as unverified. No detector change.
+
 - CONTRIBUTING records six more edit-script rules learned the hard way: revert
   helpers must unstage as well as restore, census populations must be named before
   subtracting, disclosure gates scan added lines rather than whole files, model
