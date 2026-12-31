@@ -12,6 +12,7 @@ the format ossified, while there are no external consumers to migrate.
 | `leads` | array | lead objects, novel first then known, each sorted by file |
 | `novel` / `known` | arrays | the same lead objects partitioned by advisory-corpus membership |
 | `stats` | object | `files_considered`, `files_scanned`, `read_errors` |
+| `baseline` | object | present only with `--baseline`: `new_count`, `new_files` |
 
 `stats.read_errors` lists files that could not be read. Those files were **not**
 scanned and must not be read as cleared.
@@ -62,3 +63,19 @@ attaches to a statement identity, not to a line number.
 fingerprint hashes file names only, so it cannot detect a change in write
 serialization or in the number of writes reported per lead; a per-write A/B across
 five pinned tags is what verifies this change is serialization-only.
+
+## SARIF output (`--sarif`)
+
+SARIF 2.1.0, one result per unguarded write plus one per controller-lane lead.
+`level` is `warning` for every result: candidates requiring adjudication, not
+confirmed findings. `partialFingerprints["statementId/v1"]` carries the statement
+ID (controller leads use `leadId/v1`), so a code-scanning UI tracks a result across
+line-number drift. `properties` carries `known`, `table`, `verb`, `bindSource` and
+`where`. Artifact URIs are repo-relative.
+
+## Baseline comparison (`--baseline`)
+
+A lead is new when it contributes a statement ID absent from the baseline.
+Controller-lane leads carry no statement IDs and compare on `(file, method)`. Line
+numbers take no part. A schema-1.0 baseline is rejected (exit 2) rather than
+silently mis-compared. With both gates given, `--baseline` decides the exit code.

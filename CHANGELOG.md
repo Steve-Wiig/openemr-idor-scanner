@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.12.0 tag)
 
+- CI gate: `--fail-on-leads` (exit 1 on any lead) and `--baseline` (exit 1 only on
+  NEW leads, compared by statement ID so line drift is a no-op). Default exit 0
+  still means only that the scan completed. A schema-1.0 baseline is rejected with
+  exit 2. `--sarif` writes SARIF 2.1.0 at level=warning with the statement ID in
+  partialFingerprints. Six gate cases cover the diff semantics and the exit codes.
+
 - Test-gate fix: the `__main__` guard in tests/test_gates.py sat above later
   additions, so run_all (script mode) silently ran a subset of the @case tests
   while pytest ran them all. The guard now sits at the end and a registry-lock

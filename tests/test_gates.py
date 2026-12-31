@@ -324,5 +324,116 @@ def test_case_registry_matches_source():
     assert case_registry_matches_source()
 
 
+def _res(line, extra=False):
+    import lead_schema as LS
+    w = [("form_vitals", line, "inline-call", ["id"], "id = ?", "UPDATE")]
+    if extra:
+        w.append(("form_vitals", line + 1, "inline-call", ["pid"], "pid = ?", "DELETE"))
+    objs = LS.write_objects("a/save.php", w)
+    return {"schema_version": "2.0",
+            "leads": [{"file": "a/save.php", "known": False, "method": "regex",
+                       "unguarded": objs, "lead_id": LS.lead_id("a/save.php", "regex", writes=objs)}]}
+
+
+@case
+def baseline_ignores_line_drift():
+    import lead_schema as LS
+    return LS.baseline_new_leads(_res(4), _res(400)) == []
+
+
+@case
+def baseline_flags_new_write_in_known_file():
+    import lead_schema as LS
+    new = LS.baseline_new_leads(_res(4), _res(4, extra=True))
+    return len(new) == 1 and new[0]["file"] == "a/save.php"
+
+
+@case
+def baseline_rejects_schema_1():
+    import lead_schema as LS
+    try:
+        LS.baseline_new_leads({"schema_version": "1.0", "leads": []}, _res(4))
+    except ValueError:
+        return True
+    return False
+
+
+@case
+def sarif_is_warning_level_with_statement_fingerprints():
+    import lead_schema as LS
+    d = LS.sarif_report(_res(4))
+    r = d["runs"][0]["results"][0]
+    return (d["version"] == "2.1.0" and r["level"] == "warning"
+            and r["partialFingerprints"]["statementId/v1"] == _res(4)["leads"][0]["unguarded"][0]["id"]
+            and r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "a/save.php"
+            and len(d["runs"][0]["tool"]["driver"]["rules"]) == 2)
+
+
+def _tiny_target(t):
+    (t / "save.php").write_text(
+        '<?php\nrequire_once("../../globals.php");\n$id = $_GET["pid"];\n'
+        'sqlStatement("UPDATE form_vitals SET weight = ? WHERE id = ?", [1, $id]);\n', encoding="utf-8")
+    (t / "adv.json").write_text("[]", encoding="utf-8")
+
+
+def _scan_cli(t, extra):
+    import subprocess, sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    return subprocess.run([sys.executable, str(root / "src" / "scan.py"), "--target", str(t),
+                           "--advisories", str(t / "adv.json"), "--output", str(t / "leads.json")] + extra,
+                          capture_output=True, text=True)
+
+
+@case
+def fail_on_leads_exits_one_default_exits_zero():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td); _tiny_target(t)
+        return _scan_cli(t, []).returncode == 0 and _scan_cli(t, ["--fail-on-leads"]).returncode == 1
+
+
+@case
+def baseline_gate_exits_one_only_on_new_leads():
+    import json, shutil, tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td); _tiny_target(t)
+        if _scan_cli(t, []).returncode != 0:
+            return False
+        shutil.copyfile(t / "leads.json", t / "base.json")
+        same = _scan_cli(t, ["--baseline", str(t / "base.json")])
+        (t / "empty.json").write_text(json.dumps({"schema_version": "2.0", "leads": []}), encoding="utf-8")
+        new = _scan_cli(t, ["--baseline", str(t / "empty.json")])
+        (t / "old.json").write_text(json.dumps({"schema_version": "1.0", "leads": []}), encoding="utf-8")
+        bad = _scan_cli(t, ["--baseline", str(t / "old.json")])
+        return same.returncode == 0 and new.returncode == 1 and bad.returncode == 2
+
+
+def test_baseline_ignores_line_drift():
+    assert baseline_ignores_line_drift()
+
+
+def test_baseline_flags_new_write_in_known_file():
+    assert baseline_flags_new_write_in_known_file()
+
+
+def test_baseline_rejects_schema_1():
+    assert baseline_rejects_schema_1()
+
+
+def test_sarif_is_warning_level_with_statement_fingerprints():
+    assert sarif_is_warning_level_with_statement_fingerprints()
+
+
+def test_fail_on_leads_exits_one_default_exits_zero():
+    assert fail_on_leads_exits_one_default_exits_zero()
+
+
+def test_baseline_gate_exits_one_only_on_new_leads():
+    assert baseline_gate_exits_one_only_on_new_leads()
+
+
 if __name__ == "__main__":
     main()

@@ -3,7 +3,7 @@ import argparse, json, re, sys, time
 from pathlib import Path
 import idor_gates as G
 import idor_controllers as C
-from lead_schema import write_objects, lead_id
+from lead_schema import write_objects, lead_id, baseline_new_leads, sarif_report
 PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
 REACH_RX = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
 PARAM_RX = G.param_rx(["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"])
@@ -108,6 +108,12 @@ def main():
     ap.add_argument("--known-vulns", type=json_file)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--signatures", type=json_file, default=None)
+    ap.add_argument("--baseline", type=json_file, default=None,
+                    help="Prior leads JSON (schema 2.0); exit 1 only on NEW leads")
+    ap.add_argument("--fail-on-leads", action="store_true",
+                    help="Exit 1 if any lead is present (default: exit 0 on a completed scan)")
+    ap.add_argument("--sarif", type=Path, default=None,
+                    help="Also write SARIF 2.1.0 (results are level=warning: candidates)")
     a = ap.parse_args()
     if a.signatures:
         import signatures
@@ -128,6 +134,13 @@ def main():
         known |= set(json.loads(a.known_vulns.read_text(encoding="utf-8-sig")))
     print("advisories", len(advs), "corpus paths", len(known), flush=True)
     res = scan(a.target, known)
+    new_leads = None
+    if a.baseline:
+        try:
+            new_leads = baseline_new_leads(json.loads(a.baseline.read_text(encoding="utf-8-sig")), res)
+        except ValueError as e:
+            print("ERROR", e, file=sys.stderr); sys.exit(2)
+        res["baseline"] = {"new_count": len(new_leads), "new_files": [l["file"] for l in new_leads]}
     a.output.parent.mkdir(parents=True, exist_ok=True)
     res["schema_version"] = "2.0"
     a.output.write_text(json.dumps(res, indent=2), encoding="utf-8")
@@ -137,5 +150,19 @@ def main():
         print("WARNING: %d file(s) could not be read and were NOT scanned (stats.read_errors):" % len(_re), file=sys.stderr)
         for e in _re[:20]: print("  UNREADABLE", e["file"], e["error"], file=sys.stderr)
     for l in res["novel"][:25]: print("  NOVEL", l["file"], l["method"])
+    if a.sarif:
+        a.sarif.parent.mkdir(parents=True, exist_ok=True)
+        a.sarif.write_text(json.dumps(sarif_report(res), indent=2), encoding="utf-8")
+        print("sarif ->", a.sarif)
+    # Gate precedence: --baseline wins over --fail-on-leads when both are given.
+    if new_leads is not None:
+        if new_leads:
+            print("GATE: %d new lead(s) vs baseline" % len(new_leads), file=sys.stderr)
+            for l in new_leads[:25]: print("  NEW", l["file"], l["method"], file=sys.stderr)
+            sys.exit(1)
+        print("baseline: no new leads")
+    elif a.fail_on_leads and res["leads"]:
+        print("GATE: %d lead(s) present (--fail-on-leads)" % len(res["leads"]), file=sys.stderr)
+        sys.exit(1)
 if __name__ == "__main__":
     main()
