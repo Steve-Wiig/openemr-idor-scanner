@@ -307,7 +307,7 @@ def analyze(content, prefixes):
             base_ok = (scoped and _scoped_key_trusted(binds, _nb, where, _trusted)) or _own_keyed
         ok = base_ok or guard_here
         ln = text.count(chr(10), 0, p) + 1
-        (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80]))
+        (guarded if ok else unguarded).append((t, ln, src, sorted(vs), where.strip()[:80], verb))
     return {"explicit_guard": bool(GUARD_RX.search(text)), "session_vars": sorted(sess),
             "tainted_vars": sorted(taint), "row_vars": sorted(row), "own_vars": sorted(own), "assigned_session_vars": assign_sess,
             "guarded_writes": guarded, "unguarded_writes": unguarded}

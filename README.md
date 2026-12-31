@@ -244,23 +244,26 @@ Scanning a one-file synthetic target produces:
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "leads": [
     {
       "file": "save.php",
       "known": false,
       "method": "regex",
       "unguarded": [
-        [
-          "form_vitals",
-          4,
-          "inline-call",
-          [
+        {
+          "id": "9ae351e5c3924da5",
+          "table": "form_vitals",
+          "line": 4,
+          "verb": "UPDATE",
+          "bind_source": "inline-call",
+          "bind_vars": [
             "id"
           ],
-          "id = ?"
-        ]
-      ]
+          "where": "id = ?"
+        }
+      ],
+      "lead_id": "44f36f48361679b8"
     }
   ],
   "stats": {
@@ -271,8 +274,10 @@ Scanning a one-file synthetic target produces:
 }
 ```
 
-`unguarded` entries are write tuples: `[table, line, bind-source, bind-vars, WHERE-fragment]`.
-Here the WHERE key `id` is request-derived, so the write is not owned. `bind-source` is
+`unguarded` entries are named write objects (`table`, `line`, `verb`, `bind_source`,
+`bind_vars`, `where`) with a stable `id` derived from file, table, verb and
+normalised WHERE. Line numbers are display-only, so baselines survive line drift.
+Here the WHERE key `id` is request-derived, so the write is not owned. `bind_source` is
 `inline-call` (binds in the same call), `var:<name>` (SQL held in a variable), or `none`.
 `stats.read_errors` lists files that could not be read - those were **not** scanned and
 must not be read as cleared. See `docs/OUTPUT_SCHEMA.md` for every field and

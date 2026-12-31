@@ -26,6 +26,7 @@ py-modules = [
     "idor_controllers",
     "idor_features",
     "idor_gates",
+    "lead_schema",
     "scan",
     "separability",
     "signatures",

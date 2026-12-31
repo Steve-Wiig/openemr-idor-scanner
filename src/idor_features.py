@@ -191,7 +191,7 @@ def extract_features(lead: dict, source_text: str, use_ast: bool = False) -> dic
 
     line = int(lead.get("line", 0))
     if line == 0 and lead.get("unguarded"):
-        line = lead["unguarded"][0][1]
+        line = lead["unguarded"][0]["line"]
     if line == 0 and lead.get("chain"):
         line = lead["chain"][0].get("line", 0)
 

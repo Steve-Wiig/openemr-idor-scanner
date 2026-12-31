@@ -229,3 +229,81 @@ def test_source_fallback_is_recorded():
 
 def test_source_unresolved_returns_none_not_empty():
     assert source_unresolved_returns_none_not_empty()
+
+@case
+def write_objects_are_named_with_stable_ids():
+    import lead_schema as LS
+    w = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE")])[0]
+    return (w["table"] == "form_vitals" and w["line"] == 4 and w["verb"] == "UPDATE"
+            and w["bind_source"] == "inline-call" and w["bind_vars"] == ["id"]
+            and w["where"] == "id = ?" and len(w["id"]) == 16)
+
+
+@case
+def statement_id_survives_line_drift():
+    import lead_schema as LS
+    a = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE")])
+    b = LS.write_objects("a/b.php", [("form_vitals", 40, "inline-call", ["id"], "id=?", "UPDATE")])
+    return a[0]["id"] == b[0]["id"]
+
+
+@case
+def statement_id_differs_on_key_and_table():
+    import lead_schema as LS
+    a = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE")])[0]["id"]
+    b = LS.write_objects("a/b.php", [("form_vitals", 4, "inline-call", ["pid"], "pid = ?", "UPDATE")])[0]["id"]
+    c = LS.write_objects("a/b.php", [("form_phq9", 4, "inline-call", ["id"], "id = ?", "UPDATE")])[0]["id"]
+    return a != b and a != c
+
+
+@case
+def statement_id_occurrence_ordinal():
+    import lead_schema as LS
+    w = ("form_vitals", 4, "inline-call", ["id"], "id = ?", "UPDATE")
+    a = LS.write_objects("a/b.php", [w, w])
+    return a[0]["id"] != a[1]["id"]
+
+
+@case
+def scan_output_schema_2_named_objects():
+    import json, subprocess, sys, tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        (t / "save.php").write_text(
+            '<?php\nrequire_once("../../globals.php");\n$id = $_GET["pid"];\n'
+            'sqlStatement("UPDATE form_vitals SET weight = ? WHERE id = ?", [1, $id]);\n',
+            encoding="utf-8")
+        (t / "adv.json").write_text("[]", encoding="utf-8")
+        out = t / "leads.json"
+        r = subprocess.run([sys.executable, str(root / "src" / "scan.py"),
+                            "--target", str(t), "--advisories", str(t / "adv.json"),
+                            "--output", str(out)], capture_output=True, text=True)
+        if r.returncode != 0:
+            return False
+        d = json.loads(out.read_text(encoding="utf-8"))
+        w = d["leads"][0]["unguarded"][0]
+        return (d["schema_version"] == "2.0" and isinstance(w, dict)
+                and w["table"] == "form_vitals" and w["where"].strip() == "id = ?"
+                and len(w["id"]) == 16 and "lead_id" in d["leads"][0])
+
+
+def test_write_objects_are_named_with_stable_ids():
+    assert write_objects_are_named_with_stable_ids()
+
+
+def test_statement_id_survives_line_drift():
+    assert statement_id_survives_line_drift()
+
+
+def test_statement_id_differs_on_key_and_table():
+    assert statement_id_differs_on_key_and_table()
+
+
+def test_statement_id_occurrence_ordinal():
+    assert statement_id_occurrence_ordinal()
+
+
+def test_scan_output_schema_2_named_objects():
+    assert scan_output_schema_2_named_objects()

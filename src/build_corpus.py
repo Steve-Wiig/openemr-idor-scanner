@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import idor_gates as G
 from idor_features import extract_features
+from lead_schema import write_objects
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
@@ -184,7 +185,7 @@ def _extract_version_from_filename(filename: str) -> str:
 def _lead_line(lead: dict) -> int:
     line = int(lead.get("line", 0))
     if line == 0 and lead.get("unguarded"):
-        line = lead["unguarded"][0][1]
+        line = lead["unguarded"][0]["line"]
     if line == 0 and lead.get("chain"):
         line = lead["chain"][0].get("line", 0)
     return line
@@ -194,9 +195,9 @@ def _synthesize_lead(source_text: str, file_path: str) -> dict:
     analysis = G.analyze(source_text, CORPUS_PREFIXES)
     lead: dict = {"file": file_path, "line": 1, "method": "synthetic", "unguarded": [], "chain": []}
     if analysis["unguarded_writes"]:
-        t, ln, src, vs, where = analysis["unguarded_writes"][0]
+        t, ln, src, vs, where = analysis["unguarded_writes"][0][:5]
         lead["line"] = ln
-        lead["unguarded"] = [(t, ln, src, vs, where)]
+        lead["unguarded"] = write_objects(file_path, [analysis["unguarded_writes"][0]])
     elif analysis["guarded_writes"]:
         t, ln, src, vs, where = analysis["guarded_writes"][0]
         lead["line"] = ln

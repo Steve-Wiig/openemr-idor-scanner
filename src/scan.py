@@ -3,6 +3,7 @@ import argparse, json, re, sys, time
 from pathlib import Path
 import idor_gates as G
 import idor_controllers as C
+from lead_schema import write_objects, lead_id
 PREFIXES = ["form_", "therapy_groups_", "patient_data", "insurance_data", "employer_data"]
 REACH_RX = re.compile(r"(?:require_once|require|include_once|include)[^;]*globals\.php", re.I)
 PARAM_RX = G.param_rx(["id","form_id","formid","pid","patient_id","encounter","group_id","invoice_id","noteid","trans_id"])
@@ -47,11 +48,12 @@ def scan(target, known):
             continue
         v = verdict(c)
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
-            leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": v["detail"]["unguarded_writes"][:6]}
+            _w = write_objects(rel, v["detail"]["unguarded_writes"][:6])
+            leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
         else:
             ch = C.analyze_handler(c, f, target, idx)
             if ch:
-                leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3]}
+                leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3], "lead_id": lead_id(rel, "controller", chain=ch[:3])}
     print("phase1 leads", len(leads), "%.1fs" % (time.time() - t0), flush=True)
     out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
     stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
@@ -127,7 +129,7 @@ def main():
     print("advisories", len(advs), "corpus paths", len(known), flush=True)
     res = scan(a.target, known)
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    res["schema_version"] = "1.0"
+    res["schema_version"] = "2.0"
     a.output.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print("leads", len(res["leads"]), "novel", len(res["novel"]), "known", len(res["known"]))
     _re = res.get("stats", {}).get("read_errors", [])

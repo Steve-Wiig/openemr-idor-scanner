@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.12.0 tag)
 
+- Schema 2.0: unguarded writes are named objects with stable statement IDs
+  (file + table + verb + normalised WHERE + occurrence ordinal; line is
+  display-only). Leads carry a lead_id. The per-lead write cap and every other
+  emission expression are preserved unchanged; a per-write A/B across five tags
+  verifies the change is serialization-only.
+
 - Pytest integration: 16 granular gate tests plus script bridges for the other
   suites (21 collected tests). tests/run_all.py remains the canonical gate; the
   adversarial bridge is named *_test.py so pytest discovers it without run_all
