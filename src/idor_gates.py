@@ -225,6 +225,12 @@ def analyze(content, prefixes):
         _inner = None
         for s in sites:
             if s["start"] < p < s["end"]:
+                # A closure literal as the first argument marks a wrapper, not a
+                # SQL call: accepting it yields binds="" and blocks the SQL-variable
+                # fallback below, losing the real bind array of a var-assigned write.
+                _a0 = s["args"][0].strip() if s["args"] else ""
+                if re.match(r"(?:function\b|fn\s*\()", _a0):
+                    continue
                 if _inner is None or (s["end"] - s["start"]) < (_inner["end"] - _inner["start"]):
                     _inner = s
         if _inner is not None:

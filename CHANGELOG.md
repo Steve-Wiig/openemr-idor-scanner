@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.11.0 tag)
 
+- Closure wrappers no longer preempt bind extraction for variable-assigned SQL:
+  an enclosing call whose first argument is a closure literal is a wrapper, not
+  a SQL call; accepting it lost the binds and blocked the SQL-variable fallback,
+  over-flagging guarded writes inside transaction wrappers. Paired fixtures keep
+  the unguarded case flagged with restored binds. No lead change across five tags.
+
 - QueryUtils::sqlInsert own-record recognition: the own-record INSERT rule
   matched only bare `sqlInsert` assignments, so a `QueryUtils::sqlInsert` result
   read as unowned and over-flagged. Paired fixtures keep a request-pid addForm
