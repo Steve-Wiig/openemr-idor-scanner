@@ -293,7 +293,8 @@ following classes are handled (the gate recognises them correctly):
 The following classes are recognised limitations:
 
 - `EncounterSessionUtil::getEncounter` is session-derived but the upstream
-  `set_encounter` setter's patient-ownership validation has not been verified,
+  `set_encounter` setter stores the supplied encounter without establishing patient
+  ownership on the non-zero path (verified by reading the class),
   so encounter-scoped writes are still flagged conservatively.
 - Cross-variable aliasing through a function return value is not traced
   interprocedurally; only direct copies within the same function are followed.
