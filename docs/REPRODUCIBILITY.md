@@ -80,3 +80,26 @@ Compare your `summary.json` against the counts above. If `signature_tables` or
 `signature_params` differ, the advisory corpus differs - most often because an
 unauthenticated fetch returned a partial corpus. The fetcher fails closed on that
 (exit 3) unless `--allow-partial` is passed.
+
+## Corpus scope
+
+`src/fetch_advisories.py` reads `repos/openemr/openemr/security-advisories` - the
+repository's own advisory listing. Verified current: a fresh authenticated fetch
+returned the same 333 published IDs (zero new, zero withdrawn), and re-scanning all
+six pinned tags against it produced identical lead sets and identical known/novel
+splits. The corpus needed no refresh.
+
+Two properties of that population matter when reading the published counts:
+
+- **Dateless items are local.** The pinned corpus keeps 12 items with no
+  `published_at`. They are never mined for signatures (the disclosure guard drops
+  them) but they do participate in known-path labelling, so replacing the corpus
+  wholesale with a fresh fetch would drop them and flip known leads to novel.
+- **Unreviewed global-database advisories are a different population.** A published
+  advisory can exist in GitHub's global database with no package metadata and be
+  absent from the repository listing; `GHSA-wq2w-mvp4-xrqr` is one. "Novel" therefore
+  means "not named in this corpus", not "no advisory exists".
+
+Whether the corpus should admit unreviewed global-database entries is an open
+decision: it changes what "published" means here and shifts the known/novel split at
+every tag, so it would be its own measured change.

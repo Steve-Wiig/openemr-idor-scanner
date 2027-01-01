@@ -356,16 +356,21 @@ negatives) that are adjudicated manually and never auto-suppressed.
 - No ML ranking. A similarity phase was measured to add zero recall; a learned ranker needs more confirmed labels than currently exist.
 
 - Authorization-logic flaws are out of scope: a guard that executes but checks
-  the wrong thing (ACL-vs-ownership conflation, parameter-name case or spelling
-  variants that slip past a guard) reads as protection. The provenance model
+  the wrong thing (ACL-vs-ownership conflation, parameter-name variants that slip past a guard) reads as protection. The provenance model
   asks where an identifier came from, not whether the guard's logic is sound. A published
-  advisory documents a case-variant bypass in a portal query builder
-  (GHSA-wq2w-mvp4-xrqr); that class is invisible to this scanner.
+  advisory documents a portal document API where request parameters named
+  `Pid_Equals`, `Pid_GreaterThan` or `Pid_In` override the query's patient
+  criterion (GHSA-wq2w-mvp4-xrqr); that class is invisible to this scanner.
 
 - The reach gate's coverage is measured, not just described: 66.2% then 68.4% of
   write statements sit in files that fail it, and that share is rising. See
   `docs/COVERAGE.md`. It is an upper bound on reachable surface, not a recall
   estimate.
+
+- The advisory corpus is the repository's own security-advisory listing, not every
+  public advisory mentioning OpenEMR. A published unreviewed entry in GitHub's
+  global database can be absent from it - the one cited above is. "Novel" is
+  relative to this corpus, not a claim that no advisory exists.
 
 ## Architecture
 

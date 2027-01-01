@@ -128,4 +128,15 @@ Further instrument lessons, each of which cost an aborted run:
   no guard. A body with only a request read and a persist can never emit a lead, so
   it reads as green for the wrong reason. Mirror a known-working fixture's shape.
 
-
+- Verify a cited advisory's MECHANISM against its own text, not just that the ID
+  exists and mentions the project. An accurate ID attached to a mechanism taken from
+  someone else's prose is the same failure class as a fabricated citation.
+- Never assert against a JSON key or shape you have not PRINTED. Derive checks from
+  the artifact's actual keys; a summary may store a count where you expect a list.
+- A measurement-log row derived from git history cannot name its own commit. Commit
+  the measurement first, then add the row - otherwise the file is byte-identical and
+  nothing stages.
+- Display and recon code must never be able to abort a pipeline AFTER writes have
+  succeeded. Put fragile formatting after the commit, or make it defensive.
+- `gh api -f key=value` implies POST. Use `-X GET -f ...` for queries, and paginate
+  with the Link header's opaque cursor, not an advisory ID.

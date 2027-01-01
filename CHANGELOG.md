@@ -2,6 +2,21 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Corrected a published citation. The README described GHSA-wq2w-mvp4-xrqr as a
+  case-variant bypass; its text describes request parameters named Pid_Equals,
+  Pid_GreaterThan or Pid_In overriding a query's patient criterion, and says nothing
+  about case or sensitivity. The mechanism had been taken from a review's prose and
+  accepted after verifying only that the ID exists. Wording now matches the advisory.
+- Corpus verified CURRENT, not stale: a fresh authenticated fetch returned the same
+  333 published IDs, zero withdrawn, and re-scanning all six tags gave identical lead
+  sets and known/novel splits. docs/REPRODUCIBILITY.md now records the corpus scope:
+  it is the repository's own advisory listing, its 12 dateless items are local and
+  must be preserved, and unreviewed global-database advisories are a different
+  population that can be published yet absent - so 'novel' is corpus-relative.
+  Admitting those entries is an open decision, not a silent change.
+- CONTRIBUTING records five more instrument lessons, including verifying a cited
+  mechanism against source text and never letting display code abort after writes.
+
 - Remeasure after the bag-handoff gate: matrix 47/48/32/31/31/28 leads, novel
   14/15/4/3/3/3 unchanged at every tag. Temporal counts reconciled to measurement:
   additionally-cleared at v8_4_1 2 -> 1, persisting-named 8 -> 9; strong 14, triage 20
