@@ -10,6 +10,7 @@ check; the six-tag rescan runs locally where the checkouts exist.
 
 | Fingerprint commit | Scanner pin | Subject |
 |---|---|---|
+| `cf2bc21` | `3aed569` | chore: remeasure after the include-guard fail-closed fix |
 | `8441b7d` | `63c15b8` | chore: remeasure after removing the output cap |
 | `70fd1a8` | `76f4d4d` | chore: remeasure after the coverage counters |
 | `986c951` | `a2d8403` | chore: remeasure after the bag-handoff gate; reconcile the corrected label |
@@ -17,4 +18,3 @@ check; the six-tag rescan runs locally where the checkouts exist.
 | `e6a95ed` | `e564713` | chore: remeasure after the shared-config-locator fix |
 | `f1f3c95` | `11b765e` | chore: remeasure after controller index reliability fixes |
 | `ac7641b` | `0f31401` | chore: remeasure after gates string-awareness fixes |
-| `6b663ae` | `a520573` | chore: remeasure after controller string-awareness fixes |
