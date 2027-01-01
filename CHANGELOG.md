@@ -2,6 +2,10 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Remeasure after the coverage counters: all six tags identical in counts and
+  lead-file-set hashes; the pin advances because src/ changed. Reporting is additive,
+  so no published figure moves.
+
 - Every scan now reports its coverage denominators: files passing each gate, write
   statements seen, how many sit in files that fail the reach gate and are therefore
   never analysed, dynamic-table writes that are never emitted, and guarded/unguarded/
