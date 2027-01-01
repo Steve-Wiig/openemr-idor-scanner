@@ -2,6 +2,24 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- An include-side ownership guard no longer clears a lead. resolve_include_guard
+  returns a file-level boolean and never establishes that the guard checks this write's
+  identifier or precedes it: a guard on an unrelated variable, and an include placed AFTER
+  the write, both suppressed a request-keyed unscoped write. Reproduced before the fix.
+  The lead is kept and carries include_guard_unresolved, so the guard is unresolved context
+  rather than clearance. In-file guards still clear writes, locked by a SAFE case.
+  Deliberate precision trade: a genuinely protective included guard now reports a
+  candidate; the path fires zero times across the six pinned tags, so output there is
+  byte-identical. Three new regression cases; include resolution needs two files, so the
+  adversarial fixture count is unchanged.
+- CONTRACT CHANGE, recorded rather than slipped in: an existing case asserted that an
+  invoked include guard clears the lead. That encoded the behaviour just removed, so it was
+  re-expressed - invoked guard => lead WITH the annotation, guard definition => lead WITHOUT
+  it. The pair still proves string-aware blanking distinguishes an invocation from a
+  definition, which was its original purpose.
+- CONTRIBUTING records that a runtime guard must be two-sided after a ceiling-only check
+  passed a contention-driven 0.35x 'speedup'. Gate cases 38, pytest 44.
+
 - Leads now carry every unguarded write and every resolved controller chain. The old
   six-write / three-chain slices were a display limit applied to machine-readable data:
   a seventh write produced identical statement IDs and lead_id, so --baseline reported

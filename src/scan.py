@@ -75,11 +75,18 @@ def scan(target, known, config=None):
             writes["guarded"] += len(_d["guarded_writes"])
             writes["unguarded"] += len(_d["unguarded_writes"])
             writes["where_truncated"] += sum(1 for _x in _all if len(_x) > 6 and _x[6])
-        if v.get("owned") and not G.resolve_include_guard(c, f, target):
+        if v.get("owned"):
             # Complete sink data: a display cap here would hide new writes from the
             # baseline gate and from SARIF. Console previews are capped instead.
             _w = write_objects(rel, v["detail"]["unguarded_writes"])
-            leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
+            _lead = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
+            # An include-side guard is file-level evidence, not proof about THIS write:
+            # it may check another identifier, sit after the write, or protect only one
+            # of several writes. Fail closed - keep the lead and record the guard as
+            # unresolved context instead of silently clearing the file.
+            if G.resolve_include_guard(c, f, target):
+                _lead["include_guard_unresolved"] = True
+            leads[rel] = _lead
         else:
             ch = C.analyze_handler(c, f, target, idx)
             if ch:

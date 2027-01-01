@@ -333,6 +333,9 @@ The following classes are recognised limitations:
 - Include-chain guard propagation, conditional guard execution, and dynamic
   table names require PHP AST / data-flow analysis and are out of scope for
   the regex gate.
+- An ownership guard found in an included file no longer clears a lead: it is
+  file-level evidence, not proof about the specific write. Such leads carry
+  `include_guard_unresolved` instead. In-file guards still clear writes.
 - Module ACL checks (`AclMain::aclCheckForm`) are not ownership guards; a
   write may be ACL-gated yet still flagged if no ownership predicate is
   recognized. This is correct by design: ACL is authorization to the path,

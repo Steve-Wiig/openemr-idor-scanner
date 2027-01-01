@@ -27,6 +27,7 @@ scanned and must not be read as cleared.
 | `lead_id` | string | 16-hex ID over file, method and the sorted write IDs (or chain) |
 | `unguarded` | array | named write objects (regex lane) |
 | `chain` | array | resolution chain (controller lane) |
+| `include_guard_unresolved` | bool | optional; an ownership guard was found in an included file but could not be tied to this write |
 
 ## Write object
 
@@ -153,3 +154,19 @@ considered writes, not a recall figure. `unguarded` is counted **before**
 include-guard clearance and before the six-writes-per-lead display cap, so it does
 not equal the number of write objects in `leads`. And the counts come from the
 detector's own write pattern, so they share its blind spots.
+
+### Include-side guards
+
+`resolve_include_guard` reports whether a directly included file contains a
+top-level ownership-guard call. That is **file-level evidence, not proof about a
+particular write**: the guard may validate a different identifier, appear after the
+write, or protect only one of several writes in the handler.
+
+Such a guard therefore no longer clears a lead. The lead is emitted with
+`include_guard_unresolved: true`, so a reviewer sees the guard without the scanner
+asserting it protects the sink. In-file guards are unaffected and still clear writes
+through the ownership lane.
+
+This is a deliberate precision trade: a handler whose included guard genuinely does
+protect the write is now reported as a candidate. On the six pinned tags the
+include-side path fires zero times, so no published count moves.

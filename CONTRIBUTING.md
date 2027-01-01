@@ -143,4 +143,9 @@ Further instrument lessons, each of which cost an aborted run:
 - A bounded sample must self-check by confirming a known member appears. Zero hits
   without that check is not evidence of absence: a date filter that silently fails
   to apply looks exactly like an empty result.
+- A runtime guard must be two-sided. A ceiling-only check (>1.5x slower) passes a
+  bogus SPEEDUP: an additive per-file cost reported 0.35x because both arms were
+  climbing under machine contention. Bound the ratio on both sides and treat a
+  large improvement as a broken measurement, not a win.
+
 

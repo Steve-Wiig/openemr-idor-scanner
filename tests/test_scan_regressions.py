@@ -43,6 +43,21 @@ def lead_count(target):
     return len(json.loads(out.read_text(encoding="utf-8")).get("leads", []))
 
 
+def lead_records(target):
+    """Lead objects for a tree, so a case can assert annotations, not just counts."""
+    out = Path(target) / "out.json"
+    adv = Path(target) / "adv.json"
+    adv.write_text("[]", encoding="utf-8")
+    subprocess.run(
+        [sys.executable, str(SCAN), "--target", str(target),
+         "--advisories", str(adv), "--output", str(out)],
+        capture_output=True, text=True,
+    )
+    if not out.exists():
+        return []
+    return json.loads(out.read_text(encoding="utf-8")).get("leads", [])
+
+
 def case_vendor_root():
     base = Path(tempfile.mkdtemp())
     _TMP.append(base)
@@ -139,15 +154,17 @@ def case_include_guard_string_brace_definition():
         "    EncounterFormAccess::assertFormBelongsToSessionPatient($id);\n"
         "}\n",
         encoding="utf-8")
-    return lead_count(t)
-
-
+    leads = lead_records(t)
+    # A guard DEFINITION is blanked, so no guard is found and no annotation appears.
+    return 1 if len(leads) >= 1 and not leads[0].get("include_guard_unresolved") else 0
 def case_include_guard_string_brace_invoked():
-    """An INVOKED include guard still clears after string-aware blanking.
+    """An INVOKED include guard is detected, but no longer clears the write.
 
-    Proves the fix hides definitions without disabling real protection: the
-    guard call sits at the include's top level, after a function whose body
-    contains a string brace.
+    Same purpose as before - proving string-aware blanking still distinguishes a
+    real top-level guard from a definition behind a string brace - re-expressed
+    under the fail-closed contract: the lead is kept and the guard recorded as
+    unresolved context. The definition-only sibling must NOT carry that flag,
+    which is what shows blanking still works.
     """
     t = Path(tempfile.mkdtemp())
     _TMP.append(t)
@@ -165,8 +182,8 @@ def case_include_guard_string_brace_invoked():
         "}\n"
         "EncounterFormAccess::assertFormBelongsToSessionPatient($_GET[\"pid\"]);\n",
         encoding="utf-8")
-    return 1 if lead_count(t) == 0 else 0
-
+    leads = lead_records(t)
+    return 1 if len(leads) == 1 and leads[0].get("include_guard_unresolved") is True else 0
 
 
 _DUP_ENTITY = (
@@ -223,6 +240,53 @@ def case_duplicate_class_all_guarded_clears():
     return 1 if lead_count(t) == 0 else 0
 
 
+
+def _ig_tree(lib_body, order="before", in_file=False):
+    """Handler plus an included library, for include-guard resolution cases."""
+    t = Path(tempfile.mkdtemp())
+    _TMP.append(t)
+    write = 'sqlStatement("DELETE FROM form_vitals WHERE id = ?", [$id]);\n'
+    guard = "EncounterFormAccess::assertFormBelongsToSessionPatient($id);\n"
+    inc = 'require_once("lib.php");\n'
+    head = '<?php\nrequire_once("../../globals.php");\n$id = $_GET["id"];\n'
+    if in_file:
+        (t / "h.php").write_text(head + guard + write, encoding="utf-8")
+    else:
+        (t / "lib.php").write_text("<?php\n" + lib_body, encoding="utf-8")
+        (t / "h.php").write_text(head + (inc + write if order == "before" else write + inc),
+                                 encoding="utf-8")
+    return t
+
+
+def case_include_guard_unrelated_id_still_flags():
+    """An include-side guard on a DIFFERENT identifier must not clear the write.
+
+    resolve_include_guard returns a file-level boolean: it never checks which
+    identifier the guard validates. Suppressing on it hid a request-keyed,
+    unscoped write (false negative). The lead is kept and the guard recorded as
+    unresolved context.
+    """
+    t = _ig_tree("EncounterFormAccess::assertFormBelongsToSessionPatient($unrelated);\n")
+    return lead_count(t)
+
+
+def case_include_guard_after_write_still_flags():
+    """An include placed AFTER the write cannot have protected it."""
+    t = _ig_tree("EncounterFormAccess::assertFormBelongsToSessionPatient($id);\n",
+                 order="after")
+    return lead_count(t)
+
+
+def case_include_guard_in_file_guard_still_clears():
+    """A guard in the SAME file before the write must still clear the lead.
+
+    Proves the fix removes unproven include-side clearance without disabling
+    in-file ownership recognition.
+    """
+    t = _ig_tree("", in_file=True)
+    return 1 if lead_count(t) == 0 else 0
+
+
 def main():
     cases = [
         ("skip-relative-to-target-root", case_vendor_root),
@@ -233,6 +297,9 @@ def main():
         ("include-guard-string-brace-invoked", case_include_guard_string_brace_invoked),
         ("duplicate-class-fail-closed", case_duplicate_class_fail_closed),
         ("duplicate-class-all-guarded-clears", case_duplicate_class_all_guarded_clears),
+        ("include-guard-unrelated-id-still-flags", case_include_guard_unrelated_id_still_flags),
+        ("include-guard-after-write-still-flags", case_include_guard_after_write_still_flags),
+        ("include-guard-in-file-guard-still-clears", case_include_guard_in_file_guard_still_clears),
     ]
     # A case defined but not registered here would silently never run.
     import re as _rx
