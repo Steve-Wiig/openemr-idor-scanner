@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "scanner_commit": "e564713",
+  "scanner_commit": "a2d8403",
   "scanner_dirty": false,
   "config_sha256": "3ab267733a1752eb170cb263b4f64ca4591e228bee5016d7cd448084c8297f1b",
   "corpus_sha256": "f596e2b7dfaf99d4029a5d9d3c08510c174b7599d1ac7ed3c6e8446c847a3faf",
@@ -28,24 +28,24 @@
     },
     "v8_4_1": {
       "tag_commit": "a43edad9ea6d969fcbcc1df7d8ccc50ad34fd872",
-      "leads": 30,
+      "leads": 31,
       "novel": 3,
-      "known": 27,
-      "files_sha256": "0234eafe1fc3bc62baacefcc40da34a97373bb63379dbeb16d398636ba427bea"
+      "known": 28,
+      "files_sha256": "f61769762b6f10f8e05b4a70cf981df98259a98573543da491eac469b5736b5e"
     },
     "v8_5_0": {
       "tag_commit": "c1b2b8bcbe91aa81858f7ba8b25c31d9a82639a5",
-      "leads": 30,
+      "leads": 31,
       "novel": 3,
-      "known": 27,
-      "files_sha256": "0234eafe1fc3bc62baacefcc40da34a97373bb63379dbeb16d398636ba427bea"
+      "known": 28,
+      "files_sha256": "f61769762b6f10f8e05b4a70cf981df98259a98573543da491eac469b5736b5e"
     },
     "v8_6_0": {
       "tag_commit": "0900a6230f1186322dd5c68cb807a58e9eca5aea",
-      "leads": 26,
+      "leads": 28,
       "novel": 3,
-      "known": 23,
-      "files_sha256": "1fbb21166de05ce98b5d3347ce38074d384f2ef81ec2e0eb208b788c1efda164"
+      "known": 25,
+      "files_sha256": "51ef6263644037515711c9436d5f77626f6bed3c72846b4427bea84c66874b1f"
     }
   }
 }

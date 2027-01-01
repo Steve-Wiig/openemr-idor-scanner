@@ -6,8 +6,8 @@ writes outside it are invisible. This puts a number on that, measured with
 
 | Checkout | PHP files | pass reach | pass param | write statements | in reach-passing files | outside reach | dynamic-table |
 |---|---|---|---|---|---|---|---|
-| v8_5_0 | 4350 | 689 | 189 | 2157 | 729 | 1428 (66.2%) | 32 |
-| v8_6_0 | 4724 | 661 | 181 | 2269 | 716 | 1553 (68.4%) | 31 |
+| v8_5_0 | 4350 | 689 | 197 | 2157 | 729 | 1428 (66.2%) | 32 |
+| v8_6_0 | 4724 | 661 | 205 | 2269 | 716 | 1553 (68.4%) | 31 |
 
 **The reachable slice shrank while the codebase grew.** Files rose 4350 -> 4724, but
 files passing the reach gate fell 689 -> 661 and writes inside them fell 729 -> 716.

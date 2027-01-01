@@ -161,7 +161,7 @@ Signatures are derived from **published** advisory text only. Lead counts depend
 scanner revision, the signature configuration, and the advisory corpus used for known-path
 labelling, so every measurement below is pinned to those inputs.
 
-Measured at scanner `e564713`, configuration 60 tables / 50 parameters, advisory corpus
+Measured at scanner `a2d8403`, configuration 60 tables / 50 parameters, advisory corpus
 345 published advisories:
 
 | Tag | Leads | Novel | Known |
@@ -169,9 +169,9 @@ Measured at scanner `e564713`, configuration 60 tables / 50 parameters, advisory
 | v7_0_4 | 47 | 14 | 33 |
 | v8_2_0 | 48 | 15 | 33 |
 | v8_3_0 | 32 | 4 | 28 |
-| v8_4_1 | 30 | 3 | 27 |
-| v8_5_0 | 30 | 3 | 27 |
-| v8_6_0 | 26 | 3 | 23 |
+| v8_4_1 | 31 | 3 | 28 |
+| v8_5_0 | 31 | 3 | 28 |
+| v8_6_0 | 28 | 3 | 25 |
 
 Tag checkouts (detached, clean):
 
@@ -199,6 +199,9 @@ migrated from a superglobal to the request-object idiom at v8_3_0 and the
 parameter gate stopped seeing it. Request-object support restores that lead
 at v8_3_0 and later, and the published matrix includes it. Lead counts across
 revisions are therefore not a pure remediation signal. The forms that disappear
+A second instance was measured later: another file's apparent clearance was a
+request-read idiom change, not a fix, and it returned to the persisting set once the
+gate could see that idiom.
 there are exactly the ones that advisory names. The detector was not told where the fixes landed.
 
 Earlier revisions of this table reported different counts. They are not comparable: the
@@ -225,8 +228,8 @@ To break the circular-evaluation problem, signatures were derived ONLY from advi
 The harness produces four lists with different evidentiary standards:
 
 - **14 strong independent labels** (v8_2_0 leads not named in pre-split advisories, cleared by v8_3_0 remediation)
-- **2 additional at v8_4_1** (cleared later but not at v8_3_0)
-- **8 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
+- **1 additional at v8_4_1** (cleared later but not at v8_3_0)
+- **9 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
 - **20 triage queue** (leads not named in post-split advisories, requiring manual/rig adjudication)
 
 These are different quantities. The 14 are confirmed by remediation timing. The 8 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.

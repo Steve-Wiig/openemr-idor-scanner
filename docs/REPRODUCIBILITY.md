@@ -50,7 +50,7 @@ request-object identifier extension: identical counts.
 {"scanner_commit": "...", "split": "2026-07-01",
  "advisories": {"pre": 83, "post": 250, "dateless": 12},
  "signature_tables": 13, "signature_params": 8,
- "leads": {"v8_2_0": 35, "v8_3_0": 19, "v8_4_1": 17, "v8_5_0": 17},
+ "leads": {"v8_2_0": 35, "v8_3_0": 19, "v8_4_1": 18, "v8_5_0": 18},
  "counts": {"strong": 14, "additional_v8_4_1": 2, "weak": 8, "triage": 20, "union": 32}}
 ```
 

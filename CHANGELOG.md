@@ -2,6 +2,16 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Remeasure after the bag-handoff gate: matrix 47/48/32/31/31/28 leads, novel
+  14/15/4/3/3/3 unchanged at every tag. Temporal counts reconciled to measurement:
+  additionally-cleared at v8_4_1 2 -> 1, persisting-named 8 -> 9; strong 14, triage 20
+  and union 32 unchanged with identical path sets. The reclassified file was never
+  remediated at that tag - its request read changed idiom while its write stayed
+  identical - so the earlier clearance was detector blindness. Second measured
+  instance of that class; the README caveat records both. The coverage doc's
+  parameter-gate column was remeasured with the widened gate; its other columns are
+  gate-independent and verified unchanged.
+
 - Param gate: a whole request-bag handoff now opens the gate. An endpoint that passes
   the query/request bag onward reads no identifier key in its own file, so the keyed
   pattern missed it and the file was never analysed - a confirmed false negative on a
