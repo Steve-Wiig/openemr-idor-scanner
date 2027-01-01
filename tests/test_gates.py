@@ -702,5 +702,45 @@ def test_scan_reports_coverage_denominators():
     assert scan_reports_coverage_denominators()
 
 
+@case
+def baseline_sees_a_sink_beyond_the_display_cap():
+    """A new write must trip the baseline gate even past any preview limit.
+
+    Six unguarded writes are baselined, then a seventh is added. The detector
+    finds seven; if the lead serialises only six, the statement IDs and lead_id
+    are unchanged and the gate reports nothing - a new sink passing CI.
+    """
+    import io, sys, tempfile
+    from contextlib import redirect_stdout
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "src"))
+    import scan as S
+    from lead_schema import baseline_new_leads
+
+    def tree(n):
+        t = Path(tempfile.mkdtemp())
+        body = "".join(
+            'sqlStatement("UPDATE form_vitals SET a%d=1 WHERE id = ?",[$id]);\n' % i
+            for i in range(n))
+        (t / "h.php").write_text(
+            '<?php\nrequire_once("../../globals.php");\n$id=$_GET["id"];\n' + body,
+            encoding="utf-8")
+        with redirect_stdout(io.StringIO()):
+            r = S.scan(t, set())
+        r["schema_version"] = "2.0"
+        return r
+
+    base, after = tree(6), tree(7)
+    if not base["leads"] or not after["leads"]:
+        return False
+    return (len(after["leads"][0]["unguarded"]) == 7
+            and len(baseline_new_leads(base, after)) == 1)
+
+
+def test_baseline_sees_a_sink_beyond_the_display_cap():
+    assert baseline_sees_a_sink_beyond_the_display_cap()
+
+
 if __name__ == "__main__":
     main()

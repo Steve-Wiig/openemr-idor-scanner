@@ -2,6 +2,15 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Leads now carry every unguarded write and every resolved controller chain. The old
+  six-write / three-chain slices were a display limit applied to machine-readable data:
+  a seventh write produced identical statement IDs and lead_id, so --baseline reported
+  ZERO new leads and SARIF omitted the sink. Reproduced before the fix and locked by a
+  gate case. Identity migration: files that were over the cap get a new lead_id, and an
+  older baseline reports their previously hidden writes as new once; statement IDs are
+  unchanged. Lead counts and file-set hashes are unaffected at all six tags. Cases 38,
+  pytest 44.
+
 - Reconciled published prose to the measured artifacts. The v8_6_0 note said four leads
   disappeared; after the request-bag handoff gate the measured transition is three
   (one verified remediation, two coverage losses), with the fourth returning because it

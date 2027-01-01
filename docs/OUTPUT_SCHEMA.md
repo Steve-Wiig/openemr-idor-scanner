@@ -41,8 +41,15 @@ scanned and must not be read as cleared.
 | `where` | string | WHERE fragment (truncated at 80 chars; may be empty for concatenated SQL) |
 | `where_truncated` | bool | the WHERE fragment is known incomplete; an empty `where` is then not evidence of an unscoped write |
 
-A lead reports at most 6 unguarded writes per file (a detector-side cap carried
-over unchanged from schema 1.0). It is a reporting cap, not a detection cap: the
+Leads carry **every** unguarded write and every resolved chain entry. An earlier
+version kept only the first six writes and three chain entries; that was a display
+limit applied to machine-readable data, and it hid new sinks from `--baseline` and
+from SARIF. Console previews remain capped.
+
+**Identity migration:** `lead_id` hashes the sorted write IDs, so a file that was
+over the old cap gets a new `lead_id`, and a baseline captured before this change
+reports its previously hidden writes as new **once**. Statement IDs themselves are
+unchanged; re-capture the baseline after upgrading.
 gate evaluates every write. A full per-file write inventory is a separate concern
 from the lead list.
 

@@ -76,12 +76,14 @@ def scan(target, known, config=None):
             writes["unguarded"] += len(_d["unguarded_writes"])
             writes["where_truncated"] += sum(1 for _x in _all if len(_x) > 6 and _x[6])
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
-            _w = write_objects(rel, v["detail"]["unguarded_writes"][:6])
+            # Complete sink data: a display cap here would hide new writes from the
+            # baseline gate and from SARIF. Console previews are capped instead.
+            _w = write_objects(rel, v["detail"]["unguarded_writes"])
             leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
         else:
             ch = C.analyze_handler(c, f, target, idx)
             if ch:
-                leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch[:3], "lead_id": lead_id(rel, "controller", chain=ch[:3])}
+                leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "controller", "chain": ch, "lead_id": lead_id(rel, "controller", chain=ch)}
     print("phase1 leads", len(leads), "%.1fs" % (time.time() - t0), flush=True)
     out = sorted(leads.values(), key=lambda x: (not x["known"], x["file"]))
     # Merge controller-index read failures into the same accounting so the
