@@ -2,6 +2,18 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Corpus source scope measured. A November 2026 census of unreviewed global-database
+  advisories (5090 entries scanned) found 124 mentioning OpenEMR; every one carries a CVE
+  already in the corpus, and our own advisory was published earlier in all 124 cases. They
+  are later unreviewed mirrors under different GHSA IDs, not new findings. Admitting them
+  changes no published number: zero novel-to-known flips, zero vocabulary delta, pre-split
+  population unchanged. Recommendation recorded: keep the repository-scoped source, since
+  unreviewed text is unvetted and would be mined into the shipped vocabulary. The corpus is
+  unchanged and the scope decision stays with the owner.
+- An earlier bounded probe reported zero hits from 2500 rows; its self-check failed and
+  revealed the date filter had not applied as assumed. CONTRIBUTING now requires a bounded
+  sample to self-check, because an unapplied filter looks exactly like an empty result.
+
 - Corrected a published citation. The README described GHSA-wq2w-mvp4-xrqr as a
   case-variant bypass; its text describes request parameters named Pid_Equals,
   Pid_GreaterThan or Pid_In overriding a query's patient criterion, and says nothing

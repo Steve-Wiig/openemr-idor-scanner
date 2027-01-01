@@ -100,6 +100,22 @@ Two properties of that population matter when reading the published counts:
   absent from the repository listing; `GHSA-wq2w-mvp4-xrqr` is one. "Novel" therefore
   means "not named in this corpus", not "no advisory exists".
 
-Whether the corpus should admit unreviewed global-database entries is an open
-decision: it changes what "published" means here and shifts the known/novel split at
-every tag, so it would be its own measured change.
+**Measured, not assumed.** A census of unreviewed global-database advisories published
+in November 2026 (5090 entries scanned) found 124 mentioning OpenEMR. Every one carries a
+CVE already present in this corpus, and in all 124 cases the repository's own advisory
+was published *earlier* than the unreviewed entry. They are later unreviewed mirrors of
+findings already covered, not additional findings.
+
+Completeness is argued rather than asserted: an ascending crawl covered 11-01..11-23
+continuously and found hits on only two days; those two days and the 11-24..11-30 tail
+were then each crawled to exhaustion (44 + 80 + 0 hits). The census covers one month,
+not all time.
+
+Admitting them would change no published number: zero novel-to-known flips and zero
+change to the mined vocabulary. GHSA IDs and CVEs are not interchangeable keys here -
+`CVE-2026-148854` is in this corpus while the unreviewed entry carrying it
+(`GHSA-gmhh-2gv4-96g5`) is not.
+
+Recommendation: keep the repository-scoped source. Unreviewed text is unvetted, and
+mining it into the shipped vocabulary would risk false signatures for no measured gain.
+The corpus is unchanged; formally closing the scope question remains the owner's call.

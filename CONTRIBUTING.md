@@ -140,3 +140,7 @@ Further instrument lessons, each of which cost an aborted run:
   succeeded. Put fragile formatting after the commit, or make it defensive.
 - `gh api -f key=value` implies POST. Use `-X GET -f ...` for queries, and paginate
   with the Link header's opaque cursor, not an advisory ID.
+- A bounded sample must self-check by confirming a known member appears. Zero hits
+  without that check is not evidence of absence: a date filter that silently fails
+  to apply looks exactly like an empty result.
+
