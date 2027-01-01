@@ -44,6 +44,13 @@ def scan(target, known, config=None):
     print("scanning", len(files), "files", flush=True)
     leads, t0 = {}, time.time()
     read_errors = []
+    # Coverage denominators: what the gates let through, and how much of the write
+    # surface was therefore never analysed. Additive reporting only - no detection
+    # decision below reads these counters.
+    gates = {"files_reach_pass": 0, "files_param_pass": 0}
+    writes = {"seen": 0, "in_reach_files": 0, "outside_reach": 0,
+              "in_analyzed_files": 0, "dynamic_table": 0,
+              "guarded": 0, "unguarded": 0, "where_truncated": 0}
     for _i, f in enumerate(files):
         if _i % 500 == 0: print("  %d/%d files" % (_i, len(files)), flush=True)
         rel = str(f.relative_to(target)).replace("\\", "/")
@@ -51,7 +58,23 @@ def scan(target, known, config=None):
         except Exception as e:
             read_errors.append({"file": rel, "error": type(e).__name__})
             continue
+        _ws = len(G.WRITE_RX.findall(c))
+        writes["seen"] += _ws
+        writes["dynamic_table"] += len(G.DYNAMIC_WRITE_RX.findall(c))
         v = verdict(c, cfg)
+        if v.get("reach"):
+            gates["files_reach_pass"] += 1
+            writes["in_reach_files"] += _ws
+        else:
+            writes["outside_reach"] += _ws
+        if v.get("param"):
+            gates["files_param_pass"] += 1
+            writes["in_analyzed_files"] += _ws
+            _d = v["detail"]
+            _all = list(_d["guarded_writes"]) + list(_d["unguarded_writes"])
+            writes["guarded"] += len(_d["guarded_writes"])
+            writes["unguarded"] += len(_d["unguarded_writes"])
+            writes["where_truncated"] += sum(1 for _x in _all if len(_x) > 6 and _x[6])
         if v.get("owned") and not G.resolve_include_guard(c, f, target):
             _w = write_objects(rel, v["detail"]["unguarded_writes"][:6])
             leads[rel] = {"file": rel, "known": is_known(rel, known), "method": "regex", "unguarded": _w, "lead_id": lead_id(rel, "regex", writes=_w)}
@@ -69,7 +92,8 @@ def scan(target, known, config=None):
         _rel = str(Path(_ap).relative_to(target)).replace("\\", "/")
         if _rel not in _seen:
             read_errors.append({"file": _rel, "error": _err}); _seen.add(_rel)
-    stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors), "read_errors": read_errors}
+    stats = {"files_considered": len(files), "files_scanned": len(files) - len(read_errors),
+             "read_errors": read_errors, "gates": gates, "writes": writes}
     return {"leads": out, "novel": [l for l in out if not l["known"]], "known": [l for l in out if l["known"]], "stats": stats}
 def _find_signature_config():
     """Locate the shipped signature config across repo and installed layouts.

@@ -6,6 +6,9 @@ REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[|filter_input\s*
 GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
 ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
 WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
+# Writes whose table is a variable: the detector cannot name the target and never
+# emits these. Counted so the blind spot is a number rather than prose.
+DYNAMIC_WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+\$", re.I)
 CALL_RX = re.compile(r"(?:sqlStatement|sqlQuery|sqlInsert|QueryUtils::\w+)\s*\(")
 DBFN_RX = re.compile(r"(?:sqlQuery|sqlStatement|fetchSingleValue|querySingleRow|fetchRecords)\s*\(")
 def _blank(m):

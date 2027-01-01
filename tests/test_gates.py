@@ -653,5 +653,54 @@ def test_controller_lane_shares_the_shipped_vocabulary():
     assert controller_lane_shares_the_shipped_vocabulary()
 
 
+@case
+def scan_reports_coverage_denominators():
+    """A scan must report what it checked and what it never analysed.
+
+    Four controlled files: analysed, reach-only, unreachable, and a dynamic-table
+    write the detector cannot name. Locks the gate counts, the write counts, and
+    that seen = in_reach + outside_reach.
+    """
+    import io, sys, tempfile
+    from contextlib import redirect_stdout
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "src"))
+    import scan as S
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        (t / "a.php").write_text(
+            '<?php\nrequire_once("../../globals.php");\n$id = $_GET["pid"];\n'
+            'sqlStatement("UPDATE form_vitals SET weight = ? WHERE id = ?", [1, $id]);\n',
+            encoding="utf-8")
+        (t / "b.php").write_text(
+            '<?php\nrequire_once("../../globals.php");\n$n = $_POST["note"];\n'
+            'sqlStatement("UPDATE form_vitals SET note = ? WHERE id = ?", [$n, 1]);\n',
+            encoding="utf-8")
+        (t / "c.php").write_text(
+            '<?php\nsqlStatement("UPDATE form_vitals SET x = ? WHERE id = ?", [1, 2]);\n',
+            encoding="utf-8")
+        (t / "d.php").write_text(
+            '<?php\nrequire_once("../../globals.php");\n$id = $_GET["pid"];\n'
+            'sqlStatement("UPDATE $tbl SET x = ? WHERE id = ?", [1, $id]);\n',
+            encoding="utf-8")
+        with redirect_stdout(io.StringIO()):
+            st = S.scan(t, set())["stats"]
+        g, wr = st["gates"], st["writes"]
+        return (st["files_considered"] == 4
+                and g["files_reach_pass"] == 3
+                and g["files_param_pass"] == 2
+                and wr["seen"] == 3
+                and wr["in_reach_files"] == 2
+                and wr["outside_reach"] == 1
+                and wr["in_analyzed_files"] == 1
+                and wr["dynamic_table"] == 1
+                and wr["seen"] == wr["in_reach_files"] + wr["outside_reach"])
+
+
+def test_scan_reports_coverage_denominators():
+    assert scan_reports_coverage_denominators()
+
+
 if __name__ == "__main__":
     main()

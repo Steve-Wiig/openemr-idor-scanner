@@ -2,6 +2,17 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Every scan now reports its coverage denominators: files passing each gate, write
+  statements seen, how many sit in files that fail the reach gate and are therefore
+  never analysed, dynamic-table writes that are never emitted, and guarded/unguarded/
+  truncated-WHERE counts from the ownership lane. Reporting only - no detection
+  decision reads them, and leads are unchanged at all six tags. The separate census
+  now shares the detector's write pattern (verified to count identically on every file
+  of two tags before switching), so the two cannot drift. Limits documented: an upper
+  bound on considered surface, not a recall estimate; unguarded counts precede
+  include-guard clearance and the six-per-lead display cap. Gate case locks the
+  counters on a four-file controlled tree. Cases 37, pytest 43.
+
 - Corpus source scope measured. A November 2026 census of unreviewed global-database
   advisories (5090 entries scanned) found 124 mentioning OpenEMR; every one carries a CVE
   already in the corpus, and our own advisory was published earlier in all 124 cases. They

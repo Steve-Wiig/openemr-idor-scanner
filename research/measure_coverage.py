@@ -22,8 +22,9 @@ import scan as S                      # noqa: E402
 import idor_gates as G                # noqa: E402
 from idor_controllers import SKIP     # noqa: E402
 
-WRITE = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)", re.I)
-DYNAMIC = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+\$", re.I)
+# Shared with the detector so the census and a scan cannot count differently.
+WRITE = G.WRITE_RX
+DYNAMIC = G.DYNAMIC_WRITE_RX
 
 
 def census(tree):

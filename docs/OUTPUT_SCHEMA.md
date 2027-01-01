@@ -11,7 +11,7 @@ the format ossified, while there are no external consumers to migrate.
 | `schema_version` | string | `"2.0"` |
 | `leads` | array | lead objects, novel first then known, each sorted by file |
 | `novel` / `known` | arrays | the same lead objects partitioned by advisory-corpus membership |
-| `stats` | object | `files_considered`, `files_scanned`, `read_errors` |
+| `stats` | object | `files_considered`, `files_scanned`, `read_errors`, `gates`, `writes` |
 | `baseline` | object | present only with `--baseline`: `new_count`, `new_files` |
 
 `stats.read_errors` lists files that could not be read. Those files were **not**
@@ -123,3 +123,26 @@ read the release notes for the affected count. The split-literal WHERE fix chang
 deduplicated by file. A class file that cannot be read during indexing cannot be
 resolved, so detection still fails open for that class - but the result is no longer
 readable as clean: `--fail-on-read-errors` exits 3 on an incomplete index as well.
+
+### Coverage counters
+
+`stats.gates` and `stats.writes` say how much of the codebase a scan actually
+examined. They are reporting only: no detection decision reads them.
+
+| Field | Meaning |
+|---|---|
+| `gates.files_reach_pass` | readable files whose bootstrap include the reach gate accepts |
+| `gates.files_param_pass` | of those, files that also read a request identifier (or hand off a request bag) |
+| `writes.seen` | write statements matched in all readable files |
+| `writes.in_reach_files` | of those, in files passing the reach gate |
+| `writes.outside_reach` | `seen - in_reach_files`: never analysed |
+| `writes.in_analyzed_files` | writes in files that reached ownership analysis |
+| `writes.dynamic_table` | writes whose table is a variable; never emitted as leads |
+| `writes.guarded` / `writes.unguarded` | ownership-lane verdicts on analysed writes |
+| `writes.where_truncated` | analysed writes whose WHERE fragment is known incomplete |
+
+Read these with three limits. `in_analyzed_files` is an **upper bound** on
+considered writes, not a recall figure. `unguarded` is counted **before**
+include-guard clearance and before the six-writes-per-lead display cap, so it does
+not equal the number of write objects in `leads`. And the counts come from the
+detector's own write pattern, so they share its blind spots.

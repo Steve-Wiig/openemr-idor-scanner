@@ -35,3 +35,8 @@ it look like progress.
 
 Reproduce: `python research/measure_coverage.py --revisions-dir <checkouts> --tags
 v8_5_0 v8_6_0`.
+
+Every scan now reports these same counters inline in `stats.gates` and
+`stats.writes` (see `docs/OUTPUT_SCHEMA.md`). The census and a scan share the
+detector's write pattern, so their figures reconcile by construction rather than
+by coincidence.
