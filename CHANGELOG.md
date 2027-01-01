@@ -2,6 +2,12 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Write-surface coverage is measured and reproducible: research/measure_coverage.py
+  counts files passing each gate and write statements inside/outside the reach gate.
+  docs/COVERAGE.md publishes it (66.2% -> 68.4% of writes outside reach) with its limits
+  stated: an upper bound from a regex census, NOT a recall estimate. The committed script
+  was verified to reproduce the exploratory probe's counts exactly before publishing.
+
 - Validation matrix extended to v8_6_0 (26 leads / 3 novel / 23 known) against the
   PINNED corpus, so only the scanned tag changed; the five prior tags are identical.
   Of the four leads that disappeared, ONE is a verified ownership-guard addition and

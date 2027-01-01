@@ -359,6 +359,11 @@ negatives) that are adjudicated manually and never auto-suppressed.
   advisory documents a case-variant bypass in a portal query builder
   (GHSA-wq2w-mvp4-xrqr); that class is invisible to this scanner.
 
+- The reach gate's coverage is measured, not just described: 66.2% then 68.4% of
+  write statements sit in files that fail it, and that share is rising. See
+  `docs/COVERAGE.md`. It is an upper bound on reachable surface, not a recall
+  estimate.
+
 ## Architecture
 
 1. **Reach gate** - is this an authenticated web endpoint?

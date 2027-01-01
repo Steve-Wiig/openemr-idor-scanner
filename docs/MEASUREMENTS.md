@@ -10,11 +10,11 @@ check; the five-tag rescan runs locally where the checkouts exist.
 
 | Fingerprint commit | Scanner pin | Subject |
 |---|---|---|
+| `9364cd8` | `e564713` | measure: extend the matrix to v8_6_0; pin records the last src-changing commit |
+| `e6a95ed` | `e564713` | chore: remeasure after the shared-config-locator fix |
+| `f1f3c95` | `11b765e` | chore: remeasure after controller index reliability fixes |
+| `ac7641b` | `0f31401` | chore: remeasure after gates string-awareness fixes |
+| `6b663ae` | `a520573` | chore: remeasure after controller string-awareness fixes |
 | `154b293` | `3b3c297` | chore: remeasure after the import-side-effect refactor |
 | `ce35a5c` | `9948dc9` | chore: remeasure after --fail-on-read-errors |
 | `bcfced4` | `11b4064` | chore: fingerprint after split-literal WHERE fix |
-| `d6bfee4` | `2aeeaab` | chore: fingerprint after where_truncated; metadata-only change |
-| `ad70ae6` | `e15ef6c` | chore: fingerprint after CI-gate flags; additive change |
-| `7aad15d` | `c129efd` | chore: fingerprint after schema 2.0; serialization-only change |
-| `185620c` | `c0057a2` | chore: fingerprint after request-object support; matrix 47/48/32/30/30 |
-| `ba0b4c7` | `1a64b37` | chore: fingerprint after closure-wrapper bind fix; 56 fixtures |
