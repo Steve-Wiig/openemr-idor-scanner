@@ -184,11 +184,13 @@ Tag checkouts (detached, clean):
 | v8_5_0 | c1b2b8bcbe |
 | v8_6_0 | 0900a6230f |
 
-**Reading the v8_6_0 row.** Four leads present at v8_5_0 are absent at v8_6_0. Only
-**one** is a verified remediation (an ownership guard was added). The other **three**
+**Reading the v8_6_0 row.** Three leads present at v8_5_0 are absent at v8_6_0. Only
+**one** is a verified remediation (an ownership guard was added). The other **two**
 are detector coverage losses, not fixes: request identifier reads moved into a request
 DTO, and SQL construction moved into helper/service classes that fail the reach gate.
-In each of those three the write itself survives unchanged. A shrinking lead count is
+In each of those two the write itself survives unchanged. A fourth lead was
+initially counted here as well; it returned once the request-bag handoff gate landed,
+so it was a detector gap rather than a disappearance. A shrinking lead count is
 therefore not a remediation signal on its own - see `docs/COVERAGE.md` for the measured
 trend and `docs/MEASUREMENTS.md` for the runs. The corpus was held at its pinned hash
 for this row, so only the scanned tag changed.
@@ -232,7 +234,7 @@ The harness produces four lists with different evidentiary standards:
 - **9 weak candidates** (named in post-split advisories, persisting unfixed at v8_5_0)
 - **20 triage queue** (leads not named in post-split advisories, requiring manual/rig adjudication)
 
-These are different quantities. The 14 are confirmed by remediation timing. The 8 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.
+These are different quantities. The 14 are confirmed by remediation timing. The 9 are candidates that persist unfixed; counting them as confirmed assumes the verdict the validation was supposed to produce. The 20 require additional evidence not in the committed artifacts.
 
 **Per-file adjudication records are not published.** Specific file paths and reproduction steps for unpatched findings are withheld pending upstream remediation. The harness output is saved in `output/harness_runs.local/` (gitignored) for local verification.
 

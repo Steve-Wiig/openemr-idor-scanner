@@ -2,6 +2,13 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Reconciled published prose to the measured artifacts. The v8_6_0 note said four leads
+  disappeared; after the request-bag handoff gate the measured transition is three
+  (one verified remediation, two coverage losses), with the fourth returning because it
+  had been a detector gap. The note now says so rather than quietly changing the number.
+  Also fixed a stale '8 candidates' beside the measured 9, and a surviving 'five-tag'
+  phrase in the measurement log after the matrix grew to six.
+
 - Remeasure after the coverage counters: all six tags identical in counts and
   lead-file-set hashes; the pin advances because src/ changed. Reporting is additive,
   so no published figure moves.
