@@ -2,6 +2,22 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Param gate: a whole request-bag handoff now opens the gate. An endpoint that passes
+  the query/request bag onward reads no identifier key in its own file, so the keyed
+  pattern missed it and the file was never analysed - a confirmed false negative on a
+  previously filed candidate at the newest tag, where the unscoped write survives
+  verbatim. Analysis bypassing the gate returned identical unguarded writes at both
+  tags, so the param gate was the ONLY blocker. Bag accessors are unchanged and still
+  require an identifier key. Precision cost stated: on a handoff the keys are not
+  visible, so the gate cannot require them; the ownership lane's fail-closed write-key
+  treatment is the safety net. Measured: +1 lead at v8_4_1 and v8_5_0, +2 at v8_6_0, no
+  removals at any of the six tags. Three fixtures lock handoff-flagged, handoff-guarded
+  and accessor-with-non-identifier-key. Fixtures 73.
+- The shift also corrects a temporal label: one file counted as cleared at v8_4_1 was
+  never remediated there - its request read migrated to a two-step bag read while its
+  write stayed identical. It moves to the persisting-named set; counts are reconciled
+  in the following remeasure commit.
+
 - Write-surface coverage is measured and reproducible: research/measure_coverage.py
   counts files passing each gate and write statements inside/outside the reach gate.
   docs/COVERAGE.md publishes it (66.2% -> 68.4% of writes outside reach) with its limits

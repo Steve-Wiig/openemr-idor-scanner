@@ -191,7 +191,28 @@ def bind_vars(text, expr, pos):
     else:
         blob = ex
     return set(re.findall(r"\$(\w+)", blob)), bool(SESSION_RX.search(blob))
+# Whole-bag handoff: the request bag itself is passed on (typically to a parser or
+# DTO), so no identifier key is read in this file. The negative lookahead keeps
+# bag ACCESSORS out - those are matched by the keyed alternative below, which
+# still requires an identifier key.
+BAG_HANDOFF_RX = re.compile(
+    r"CurrentRequest::get\s*\(\s*\)\s*->\s*(?:query|request)\b(?!\s*->)", re.I)
+
+
 def param_rx(keys):
+    """Request-source gate: keyed reads, plus whole-bag handoff.
+
+    Delegates the keyed pattern unchanged and adds one alternative. When the bag
+    is handed off the keys are not visible in this file, so the gate cannot
+    require them; the ownership lane's fail-closed treatment of an untrusted or
+    unresolved write key is what prevents that from becoming a blanket pass.
+    Single source of truth: every construction site calls this.
+    """
+    keyed = _param_rx_keyed(keys)
+    return re.compile("(?:" + keyed.pattern + ")|(?:" + BAG_HANDOFF_RX.pattern + ")", re.I)
+
+
+def _param_rx_keyed(keys):
     """Request-source pattern for the given identifier keys.
 
     Covers superglobal subscripts, filter_input(), and request-object bag accessors

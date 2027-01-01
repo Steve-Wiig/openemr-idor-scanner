@@ -68,5 +68,8 @@
   "class_d_controller/14_vuln_url_string_call_chain.php": "VULN",
   "class_d_controller/15_safe_url_string_guarded.php": "SAFE",
   "class_b_binding/09_safe_escaped_quote_session_scope.php": "SAFE",
-  "class_b_binding/10_vuln_escaped_quote_request_key.php": "VULN"
+  "class_b_binding/10_vuln_escaped_quote_request_key.php": "VULN",
+  "class_b_binding/11_vuln_query_bag_handoff.php": "VULN",
+  "class_b_binding/12_safe_query_bag_handoff_guarded.php": "SAFE",
+  "class_b_binding/13_safe_bag_accessor_non_identifier.php": "SAFE"
 }
