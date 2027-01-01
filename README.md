@@ -171,6 +171,7 @@ Measured at scanner `e564713`, configuration 60 tables / 50 parameters, advisory
 | v8_3_0 | 32 | 4 | 28 |
 | v8_4_1 | 30 | 3 | 27 |
 | v8_5_0 | 30 | 3 | 27 |
+| v8_6_0 | 26 | 3 | 23 |
 
 Tag checkouts (detached, clean):
 
@@ -181,6 +182,17 @@ Tag checkouts (detached, clean):
 | v8_3_0 | ebb62eb303 |
 | v8_4_1 | a43edad9ea |
 | v8_5_0 | c1b2b8bcbe |
+| v8_6_0 | 0900a6230f |
+
+**Reading the v8_6_0 row.** Four leads present at v8_5_0 are absent at v8_6_0. Only
+**one** is a verified remediation (an ownership guard was added). The other **three**
+are detector coverage losses, not fixes: request identifier reads moved into a request
+DTO, and SQL construction moved into helper/service classes that fail the reach gate.
+In each of those three the write itself survives unchanged. A shrinking lead count is
+therefore not a remediation signal on its own - see `docs/COVERAGE.md` for the measured
+trend and `docs/MEASUREMENTS.md` for the runs. The corpus was held at its pinned hash
+for this row, so only the scanned tag changed.
+
 
 The cliff at v8_3_0 matches a known large-scale remediation wave. One known lead in that drop was not remediation: its identifier read
 migrated from a superglobal to the request-object idiom at v8_3_0 and the
@@ -241,7 +253,7 @@ python research/validate_temporal.py --advisories advisories.json --schema table
 `GITHUB_TOKEN` is needed for the full advisory corpus; an unauthenticated fetch
 fails closed. `c1b2b8bcbe` is the pinned `v8_5_0` commit from the table above.
 `--revisions-dir` must hold one checkout per tag, named `v8_2_0`, `v8_3_0`,
-`v8_4_1`, `v8_5_0`, each at its pinned commit. See `docs/REPRODUCIBILITY.md`
+`v8_4_1`, `v8_5_0`, `v8_6_0`, each at its pinned commit. See `docs/REPRODUCIBILITY.md`
 for the measured equivalence between rebuilt and original inputs.
 
 

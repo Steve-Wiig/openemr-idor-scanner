@@ -39,6 +39,13 @@
       "novel": 3,
       "known": 27,
       "files_sha256": "0234eafe1fc3bc62baacefcc40da34a97373bb63379dbeb16d398636ba427bea"
+    },
+    "v8_6_0": {
+      "tag_commit": "0900a6230f1186322dd5c68cb807a58e9eca5aea",
+      "leads": 26,
+      "novel": 3,
+      "known": 23,
+      "files_sha256": "1fbb21166de05ce98b5d3347ce38074d384f2ef81ec2e0eb208b788c1efda164"
     }
   }
 }

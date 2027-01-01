@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TAGS = ["v7_0_4", "v8_2_0", "v8_3_0", "v8_4_1", "v8_5_0"]
+TAGS = ["v7_0_4", "v8_2_0", "v8_3_0", "v8_4_1", "v8_5_0", "v8_6_0"]
 ROW = re.compile(r"(?m)^\|\s*(v[\w_]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|$")
 
 
@@ -88,8 +88,16 @@ def build(revdir, advs):
         for tag in TAGS:
             print("  scanning " + tag + " ...", flush=True)
             tags[tag] = scan(revdir, tag, advp, t / (tag + ".json"))
+    # The pin records the commit that last changed detection code, not HEAD.
+    # Regenerating after a docs-only commit must not move it off the code that
+    # produced the counts; nothing under src/ has changed since that commit, so
+    # detection at HEAD is identical to it by construction.
+    pin = git("log", "-1", "--format=%h", "--", "src/", cwd=str(REPO))
+    if not pin:
+        raise SystemExit("--write cannot determine the last commit touching src/ "
+                         "(shallow clone?); fetch history before measuring")
     return {"schema_version": "1.0",
-            "scanner_commit": git("rev-parse", "--short", "HEAD", cwd=str(REPO)),
+            "scanner_commit": pin,
             "scanner_dirty": _dirty(),
             "config_sha256": sha(REPO / "config" / "advisory_signatures.json"),
             "corpus_sha256": sha(advs),

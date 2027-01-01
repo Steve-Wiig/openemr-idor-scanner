@@ -2,6 +2,19 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- Validation matrix extended to v8_6_0 (26 leads / 3 novel / 23 known) against the
+  PINNED corpus, so only the scanned tag changed; the five prior tags are identical.
+  Of the four leads that disappeared, ONE is a verified ownership-guard addition and
+  THREE are detector coverage losses - request reads relocated into a request DTO and
+  SQL construction into helper/service classes outside the reach gate, writes unchanged.
+  The README states this under the row so a falling lead count is not read as fixes.
+- Fingerprint harness: the measurement pin now records the last commit that changed
+  src/, not HEAD. Regenerating after a docs-only commit previously moved the pin onto a
+  commit that did not change detection, which the pin gate then (correctly) rejected.
+  Missing history fails closed rather than stamping an empty pin.
+- Temporal-split harness defaults, mini-corpus expectations and the recall benchmark's
+  persist tag are deliberately unchanged: separate populations.
+
 - Both detection lanes now resolve the shipped signature config through one shared
   locator, and the controller lane derives its request-key vocabulary lazily instead
   of at import. In a non-editable install the controller lane previously stayed on its

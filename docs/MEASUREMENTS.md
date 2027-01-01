@@ -1,7 +1,7 @@
 # Measurement log
 
 Every change under `src/` is followed by a remeasure: the fingerprint harness
-re-scans all five pinned OpenEMR tags and compares per-tag lead-file-set hashes
+re-scans all six pinned OpenEMR tags and compares per-tag lead-file-set hashes
 against the committed baseline, then `--check` runs in both modes (CI/matrix and
 FULL/rescan). The rows below are derived from the git history of
 `config/lead_fingerprint.json` itself, so a reader with a clone can verify each

@@ -74,7 +74,7 @@ Options:
 - B. Permanent wontfix for the regex lane; the documented limitations stand and AST
   work remains a separate research track.
 
-Adoption criteria for A (all must hold on the five pinned tags):
+Adoption criteria for A (all must hold on the six pinned tags):
 - removes >=1 confirmed false-positive class OR closes >=1 confirmed false-negative
   class, each locked by a paired fixture;
 - introduces no new false positives on the adversarial suite;

@@ -40,7 +40,7 @@ Protocol (each step has aborted a real run when skipped):
 - Materialise the old scanner from `git show <rev>:src/*.py` plus its era-matched
   config into a temp dir; run old-vs-new with ONE variable held. For per-write
   attribution call `analyze()` from both modules with identical prefixes.
-- A/B the lead set across all five pinned tags before committing a regenerated
+- A/B the lead set across all six pinned tags before committing a regenerated
   baseline. Abort if a filed true positive is removed.
 - Runtime: discard a warm-up, then alternate old/new runs and take medians. Never
   compare a first-ever cold tree read against a warm one. Abort if new > 1.5x old.
