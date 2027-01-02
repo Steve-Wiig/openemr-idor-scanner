@@ -4,7 +4,7 @@ Q = r"[\x27\x22]"
 SESSION_RX = re.compile(r"(?:\$_SESSION\[\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\]|->get\(\s*" + Q + r"(?:pid|therapy_group)" + Q + r"\s*\)|PatientSessionUtil::getPid\s*\(\s*\))")
 REQUEST_RX = re.compile(r"(?:\$_(?:GET|POST|REQUEST|COOKIE)\s*\[|filter_input\s*\(\s*INPUT_(?:GET|POST|REQUEST|COOKIE)\s*,|->\s*(?:query|request)\s*->\s*(?:getString|getInt|getBoolean|get|all)\s*\()")
 GUARD_RX = re.compile(r"EncounterFormAccess::assertFormBelongsToSessionPatient\s*\(")
-ASSIGN_RX = re.compile(r"\$(\w+)\s*=\s*([^;{}]{0,300})")
+ASSIGN_RX = re.compile(r"\$(\w+)\s*=(?![=>])\s*([^;{}]{0,300})")
 WRITE_RX = re.compile(r"\b(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO|REPLACE\s+INTO)\s+`?(\w+)`?", re.I)
 # Writes whose table is a variable: the detector cannot name the target and never
 # emits these. Counted so the blind spot is a number rather than prose.

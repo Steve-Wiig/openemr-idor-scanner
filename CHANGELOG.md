@@ -2,6 +2,16 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- ASSIGN_RX no longer treats `==` or `=>` as assignment. The ownership gate's
+  assignment pattern matched the first `=` of a comparison, so `$pid == $_SESSION['pid']`
+  captured `= $_SESSION['pid']` as the right-hand side and granted `$pid` session
+  provenance. A request-derived variable merely compared to a session value was therefore
+  trusted, clearing a write actually scoped by request data (false negative). The pattern
+  is now `\$(\w+)\s*=(?![=>])\s*([^;{}]{0,300})`, preserving both capture groups and the
+  RHS bound; genuine assignments are unchanged. Reproduced before the fix (probe verdict
+  owned False -> True on the same input). Two new Class C regression cases lock the
+  equality-comparison false negative (VULN) and a genuine session assignment that stays
+  cleared before and after (SAFE). Adversarial fixture count 73 -> 75.
 - An include-side ownership guard no longer clears a lead. resolve_include_guard
   returns a file-level boolean and never establishes that the guard checks this write's
   identifier or precedes it: a guard on an unrelated variable, and an include placed AFTER

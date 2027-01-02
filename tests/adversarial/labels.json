@@ -71,5 +71,7 @@
   "class_b_binding/10_vuln_escaped_quote_request_key.php": "VULN",
   "class_b_binding/11_vuln_query_bag_handoff.php": "VULN",
   "class_b_binding/12_safe_query_bag_handoff_guarded.php": "SAFE",
-  "class_b_binding/13_safe_bag_accessor_non_identifier.php": "SAFE"
+  "class_b_binding/13_safe_bag_accessor_non_identifier.php": "SAFE",
+  "class_c_flow/10_vuln_equality_comparison_grants_session.php": "VULN",
+  "class_c_flow/11_safe_session_assignment_with_equality.php": "SAFE"
 }
