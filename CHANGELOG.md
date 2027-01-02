@@ -2,6 +2,18 @@
 
 ## Unreleased (after the v1.13.0 tag)
 
+- The guard-alias last-assignment regex no longer treats `==` or `===` as assignment.
+  In analyze()'s guard-scoping block, `\$var\s*=\s*([^;]{0,300});` matched the first `=`
+  of a comparison, so a comparison on an alias AFTER its genuine copy (`$alias = $pid;`
+  then `if ($alias == $pid) {...}`) stored an RHS beginning `= `, which failed the exact
+  `_rhs in alias` match and collapsed guard coverage, over-flagging a genuinely guarded
+  write (false positive). The pattern is now
+  `\$([a-zA-Z_][a-zA-Z0-9_]*)\s*=(?![=>])\s*([^;]{0,300});`, preserving both capture
+  groups. Reproduced before the fix (probe verdict owned True -> False on the same input).
+  Three new Class A regression cases: the guarded alias equality case (SAFE, red before /
+  green after), a no-guard VULN control that stays FLAGGED (proves no blanket-clear), and
+  an order control with the comparison before the copy (SAFE, cleared before and after).
+  Adversarial fixture count 75 -> 78.
 - ASSIGN_RX no longer treats `==` or `=>` as assignment. The ownership gate's
   assignment pattern matched the first `=` of a comparison, so `$pid == $_SESSION['pid']`
   captured `= $_SESSION['pid']` as the right-hand side and granted `$pid` session

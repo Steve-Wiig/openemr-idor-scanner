@@ -73,5 +73,8 @@
   "class_b_binding/12_safe_query_bag_handoff_guarded.php": "SAFE",
   "class_b_binding/13_safe_bag_accessor_non_identifier.php": "SAFE",
   "class_c_flow/10_vuln_equality_comparison_grants_session.php": "VULN",
-  "class_c_flow/11_safe_session_assignment_with_equality.php": "SAFE"
+  "class_c_flow/11_safe_session_assignment_with_equality.php": "SAFE",
+  "class_a_guard_scoping/10_safe_guard_alias_equality_comparison.php": "SAFE",
+  "class_a_guard_scoping/11_vuln_no_guard_alias_equality_control.php": "VULN",
+  "class_a_guard_scoping/12_safe_guard_alias_comparison_before_copy.php": "SAFE"
 }

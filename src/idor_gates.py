@@ -325,7 +325,7 @@ def analyze(content, prefixes):
                     # establishes ownership. Last-assignment-wins so a later reassign
                     # from a request source cannot inherit protection.
                     last_rhs = {}
-                    for am in re.finditer(r"\$([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([^;]{0,300});", scope):
+                    for am in re.finditer(r"\$([a-zA-Z_][a-zA-Z0-9_]*)\s*=(?![=>])\s*([^;]{0,300});", scope):
                         if am.start() < write_pos:
                             last_rhs[am.group(1)] = am.group(2).strip()
                     alias = {gvar}
